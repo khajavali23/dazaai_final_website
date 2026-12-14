@@ -1,0 +1,34 @@
+{% extends "backend/form.html" %}
+
+{% block errors %}
+    {% if form.errors or modules.total_error_count %}<p class="message error" role="alert">Please correct the fields marked below.</p>{% endif %}
+    {{ form.non_field_errors }}
+{% endblock %}
+
+{% block more_fields %}
+<section class="panel" data-formset="{{ modules.prefix }}">
+    <h2>Syllabus</h2>
+    <p class="about">Add one module for each part of the course. Leave a module empty if you do not need it.</p>
+
+    {{ modules.management_form }}
+    {{ modules.non_form_errors }}
+
+    <div data-rows>
+        {% for module in modules %}
+            <fieldset class="module">
+                <legend>Module {{ forloop.counter }}</legend>
+                {{ module.non_field_errors }}
+                {% include "backend/_fields.html" with form=module %}
+            </fieldset>
+        {% endfor %}
+    </div>
+
+    <template>
+        <fieldset class="module">
+            <legend>New module</legend>
+            {% include "backend/_fields.html" with form=modules.empty_form %}
+        </fieldset>
+    </template>
+    <button type="button" class="button button-light" data-add-row>Add another module</button>
+</section>
+{% endblock %}

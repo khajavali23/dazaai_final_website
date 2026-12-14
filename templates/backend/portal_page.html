@@ -1,0 +1,44 @@
+{% extends "backend/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% if back %}<p class="back"><a href="{{ back.1 }}">{{ back.0 }}</a></p>{% endif %}
+<div class="page-head portal-head">
+    <div>
+        <h1>{{ title }}</h1>
+        {% if about %}<p class="about">{{ about }}</p>{% endif %}
+    </div>
+    {% if button %}<a class="button" href="{{ button.1 }}">{{ button.0 }}</a>{% endif %}
+</div>
+
+{% if notice %}
+    <p class="notice">{{ notice.0 }} {% if notice.2 %}<a href="{{ notice.2 }}">{{ notice.1 }}</a>{% endif %}</p>
+{% endif %}
+
+{% if search %}
+    <form method="get" class="filters portal-search" role="search">
+        <div>
+            <label for="q">Search</label>
+            <input type="search" id="q" name="q" value="{{ search.value }}">
+        </div>
+        <button type="submit" class="button button-light">Search</button>
+        {% if search.value %}<a href="{{ request.path }}">Clear</a>{% endif %}
+    </form>
+{% endif %}
+
+{% block media %}{% endblock %}
+
+{% include "backend/_facts.html" %}
+
+{% if buttons %}
+    <div class="form-actions">
+        {% for text, url, style in buttons %}
+            <form method="post" action="{{ url }}">
+                {% csrf_token %}
+                <button type="submit" class="button {{ style }}">{{ text }}</button>
+            </form>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

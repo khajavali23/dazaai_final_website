@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Dashboard{% endblock %} | Dzaaai</title>
+    {% include "backend/_favicon.html" %}
+    <link rel="stylesheet" href="{% static 'backend/css/style.css' %}">
+</head>
+<body class="layout">
+    <aside class="sidebar" id="sidebar">
+        <a class="logo" href="{{ home_url }}"><img src="{% static 'backend/images/logo.jpg' %}" alt="Dzaaai" width="496" height="416"></a>
+        <nav aria-label="Main menu">
+            {% for link in links %}
+                <a class="menu-link" href="{{ link.url }}" {% if link.is_current %}aria-current="page"{% endif %}>{% include "backend/_icon.html" with name=link.icon %}{{ link.label }}</a>
+            {% endfor %}
+            {% for group in menu %}
+                <details {% if group.is_open %}open{% endif %}>
+                    <summary class="menu-link">{% include "backend/_icon.html" with name=group.icon %}{{ group.title }}</summary>
+                    <div class="submenu">
+                        {% for link in group.links %}
+                            <a href="{{ link.url }}" {% if link.is_current %}aria-current="page"{% endif %}>{{ link.label }}</a>
+                        {% endfor %}
+                    </div>
+                </details>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <div class="page">
+        <header class="topbar">
+            <button type="button" class="button button-light menu-button" id="menu-button"
+                    aria-controls="sidebar" aria-expanded="false">Menu</button>
+            <span class="user-name">{{ user.get_full_name|default:user.email }}</span>
+            <a href="{% url 'accounts:password_change' %}">Change password</a>
+            <form method="post" action="{{ logout_url }}">
+                {% csrf_token %}
+                <button type="submit" class="button-link">Log out</button>
+            </form>
+        </header>
+
+        <main class="content">
+            {% for message in messages %}
+                <p class="message {{ message.tags }}" role="status">{{ message }}</p>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'backend/js/main.js' %}"></script>
+</body>
+</html>

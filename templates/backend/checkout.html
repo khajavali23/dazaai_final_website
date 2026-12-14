@@ -1,0 +1,28 @@
+{% extends "backend/base.html" %}
+{% load static core_tags %}
+
+{% block title %}Pay online{% endblock %}
+
+{% block content %}
+<p class="back"><a href="{{ back_url }}">Go back</a></p>
+<div class="portal-head">
+    <h1>Pay {{ payment.amount|rupees }}</h1>
+    <p class="about">{{ payment.paid_for_name }}</p>
+</div>
+
+{% if is_test_mode %}<p class="notice">Test mode. No real money is taken.</p>{% endif %}
+<p class="message error" id="pay-error" role="alert" hidden></p>
+
+<button type="button" class="button" id="pay-button">Pay {{ payment.amount|rupees }} now</button>
+<noscript><p class="message error">Please turn on JavaScript in your browser to pay online.</p></noscript>
+
+<form method="post" action="{% url 'payments:checkout_done' payment.pk %}" id="pay-form">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id">
+    <input type="hidden" name="razorpay_signature">
+</form>
+
+{{ options|json_script:"pay-options" }}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="{% static 'backend/js/checkout.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,117 @@
+/* The header: the logo in the middle, links on both sides. */
+
+.scroll-progress { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; background: var(--foil); transform: scaleX(0); transform-origin: left; }
+
+/* ---------- Bar ---------- */
+.site-header { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header-height); }
+.site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    opacity: 0;
+    transition: opacity 0.35s;
+}
+.site-header.is-scrolled::before { opacity: 1; }
+.header-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 100%; padding-inline: var(--edge); }
+.nav-left, .nav-right, .nav-right nav { align-self: stretch; }
+.nav-left > ul, .nav-right nav > ul { display: flex; height: 100%; }
+.nav-left > ul { margin-left: -10px; }
+.nav-right { display: flex; justify-content: flex-end; gap: 12px; }
+
+/* ---------- Logo ---------- */
+.logo { position: relative; z-index: 2; display: grid; justify-items: center; gap: 5px; padding-inline: 20px; text-decoration: none; }
+.logo img { display: block; width: auto; height: 60px; }
+.logo-mark { display: grid; width: 92px; }
+.logo-mark svg { display: block; grid-area: 1 / 1; width: 100%; overflow: visible; }
+.logo-name { position: relative; overflow: hidden; margin-right: -0.3em; font-size: 1rem; font-weight: 600; line-height: 1.2; letter-spacing: 0.3em; text-transform: uppercase; }
+.logo-text { color: var(--gold); }
+/* A small window slides over the name and shows it in white gold. */
+.logo-shine { position: absolute; top: 0; left: 0; width: 45%; overflow: hidden; opacity: 0; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); mask-image: linear-gradient(90deg, transparent, #000 50%, transparent); }
+.logo-shine > span { display: block; width: max-content; color: #fffaf0; }
+
+/* ---------- Links ---------- */
+.nav-item { display: flex; align-items: center; }
+.nav-link { padding: 12px 10px; text-decoration: none; }
+.nav-link span { position: relative; display: block; }
+.nav-link span::after { content: ""; position: absolute; inset: auto 0 -3px; height: 1.5px; background: var(--gold); transform: scaleX(0); transform-origin: right; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.nav-item:hover .nav-link span::after, .nav-link:focus-visible span::after, .nav-link[aria-current] span::after { transform: scaleX(1); transform-origin: left; }
+.nav-link[aria-current] { color: var(--gold-light); }
+.mega-toggle svg, .user-button svg, .mobile-toggle svg { fill: none; stroke: var(--gold); stroke-width: 1.5; transition: transform 0.35s; }
+[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.mega-toggle { display: grid; place-items: center; width: 24px; height: 36px; margin-left: -8px; padding: 0; border: 0; background: none; }
+
+/* ---------- Big dropdown: a leather sheet that comes down behind the header ---------- */
+.mega { position: absolute; inset: 0 0 auto; z-index: -1; overflow: hidden; }
+.mega-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    max-height: 100vh;
+    padding: calc(var(--header-height) + 48px) var(--edge) 56px;
+    overflow-y: auto;
+    /* A little darker than the page, so the sheet is easy to see. */
+    box-shadow: inset 0 0 0 100vmax rgb(40 6 23 / 38%);
+}
+.mega-title { display: block; margin-left: -0.05em; color: var(--gold); font-size: clamp(4rem, 8.4vw, 9rem); font-weight: 500; line-height: 0.86; letter-spacing: -0.055em; text-decoration: none; }
+.mega-intro p { max-width: 24ch; margin-top: 28px; font-size: 1.375rem; line-height: 1.3; }
+.mega-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 28px 32px; }
+.mega-group:has(li:nth-child(4)) { grid-column: 1 / -1; }
+.mega-group:has(li:nth-child(4)) ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.mega-group:only-child ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mega-group:only-child a { padding-block: 7px; font-size: 1.5rem; }
+.mega-group-title { margin-bottom: 2px; color: var(--gold); font-size: 1rem; }
+.mega-group a { display: block; padding-block: 4px; font-size: 1.1875rem; line-height: 1.25; text-decoration: none; transition: opacity 0.25s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.mega-groups:hover a:not(:hover) { opacity: 0.5; }
+.mega-group a:is(:hover, :focus-visible) { color: var(--gold-light); transform: translateX(8px); }
+
+/* ---------- Right side ---------- */
+.header-actions { display: flex; flex: none; align-items: center; }
+.magnetic { display: inline-block; padding: 14px; margin-right: -14px; }
+.user-menu { position: relative; }
+.user-button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0; border: 0; background: none; }
+.user-letter { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--foil); color: var(--plum-ink); font-weight: 600; }
+.user-name { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-panel { position: absolute; top: calc(100% + 12px); right: 0; min-width: 230px; padding: 10px; background: var(--gold); color: var(--plum-ink); }
+.user-panel a, .user-panel button { display: block; width: 100%; padding: 10px 12px; border: 0; background: none; text-align: left; text-decoration: none; }
+.user-panel :is(a, button):hover { background: rgb(50 9 31 / 12%); }
+.user-panel :focus-visible { outline-color: var(--plum-ink); outline-offset: -2px; }
+
+/* ---------- Hamburger ---------- */
+.hamburger { display: none; position: relative; justify-self: end; width: 48px; height: 48px; margin-right: -10px; padding: 0; border: 0; background: none; }
+.hamburger span { position: absolute; left: 9px; width: 30px; height: 2px; background: var(--gold); }
+.hamburger span:nth-child(1) { top: 15px; }
+.hamburger span:nth-child(2) { top: 23px; }
+.hamburger span:nth-child(3) { top: 31px; }
+.hamburger.is-x span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.hamburger.is-x span:nth-child(2) { opacity: 0; }
+.hamburger.is-x span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+/* ---------- Mobile menu ---------- */
+.mobile-menu { position: fixed; inset: 0; z-index: 40; padding: calc(var(--header-height) + 20px) var(--edge) 40px; overflow-y: auto; box-shadow: inset 0 0 0 100vmax rgb(40 6 23 / 38%); }
+.mobile-row { display: flex; align-items: center; justify-content: space-between; }
+.mobile-link { flex: 1; padding: 5px 0; font-size: clamp(2.75rem, 13.5vw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em; text-decoration: none; }
+.mobile-link[aria-current] { color: var(--gold); }
+.mobile-toggle { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -10px; border: 0; background: none; }
+.mobile-groups { padding: 8px 0 24px; }
+.mobile-groups .mega-group-title { margin-top: 14px; }
+.mobile-groups li a { display: block; padding: 8px 0; font-size: 1.25rem; text-decoration: none; }
+.mobile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 36px; }
+.mobile-actions .button { width: 100%; min-height: 54px; }
+.mobile-actions .button-quiet { box-shadow: inset 0 0 0 1px var(--gold); }
+
+/* ---------- Sizes ---------- */
+@media (max-width: 1239px) {
+    .nav-left, .nav-right { display: none; }
+    .header-row { grid-template-columns: auto 1fr; }
+    .logo { display: flex; gap: 14px; padding: 0; }
+    .logo-mark { width: 74px; }
+    .hamburger { display: block; }
+}
+@media (min-width: 1240px) { .mobile-menu { display: none; } }
+@media (max-width: 600px) { :root { --header-height: 76px; } .logo-mark { width: 64px; } }
+@media (max-height: 760px) and (min-width: 1240px) { :root { --header-height: 88px; } .mega-sheet { padding-top: calc(var(--header-height) + 24px); padding-bottom: 32px; } .logo-mark { width: 84px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }

@@ -1,0 +1,23 @@
+{% extends "frontend/base.html" %}
+
+{# Simple for now. The real design of this page comes in a later step. #}
+
+{% block title %}{{ menu_item.label }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<section class="plain-hero">
+    <h1>{% if hero %}{{ hero.title }}{% else %}{{ menu_item.label }}{% endif %}</h1>
+    {% if hero.subtitle %}<p>{{ hero.subtitle }}</p>{% endif %}
+</section>
+
+{% for item in main_menu %}
+    {% if page == item.page %}
+        {% for group in item.groups %}
+            <section class="plain-list">
+                <h2>{{ group.title|default:item.label }}</h2>
+                <ul>{% for link in group.links %}<li id="{{ link.slug }}"><h3>{{ link.name }}</h3><p>{{ link.about }}</p></li>{% endfor %}</ul>
+            </section>
+        {% endfor %}
+    {% endif %}
+{% endfor %}
+{% endblock %}

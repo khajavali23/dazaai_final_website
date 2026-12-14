@@ -1,0 +1,25 @@
+{# One link in the header, with its big dropdown. #}
+<li class="nav-item" data-intro {% if item.groups %}data-mega{% endif %}>
+    <a class="nav-link" href="{{ item.url }}" {% if item.is_current %}aria-current="page"{% endif %}><span>{{ item.label }}</span></a>
+    {% if item.groups %}
+        <button type="button" class="mega-toggle" aria-expanded="false" aria-controls="mega-{{ item.page }}" aria-label="{{ item.label }} menu">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+        </button>
+        <div class="mega" id="mega-{{ item.page }}" hidden>
+            <div class="mega-sheet leather" data-lenis-prevent>
+                <div class="mega-intro" data-stagger>
+                    <a class="mega-title" href="{{ item.url }}">{{ item.label }}</a>
+                    {% if item.tagline %}<p>{{ item.tagline }}</p>{% endif %}
+                </div>
+                <div class="mega-groups">
+                    {% for group in item.groups %}
+                        <div class="mega-group">
+                            {% if group.title %}<p class="mega-group-title" data-stagger>{{ group.title }}</p>{% endif %}
+                            <ul>{% for link in group.links %}<li data-stagger><a href="{{ link.url }}">{{ link.name }}</a></li>{% endfor %}</ul>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</li>

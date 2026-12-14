@@ -1,0 +1,98 @@
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header" id="site-header">
+    <div class="header-row">
+
+        <nav class="nav-left" aria-label="Main">
+            <ul>{% for item in main_menu|slice:":4" %}{% include "frontend/partials/nav_item.html" %}{% endfor %}</ul>
+        </nav>
+
+        <a class="logo" id="logo" href="{% url 'core:home' %}" aria-label="{{ site.site_name }}">
+            {% if site.logo %}
+                <img src="{{ site.logo.url }}" alt="" width="{{ site.logo.width }}" height="{{ site.logo.height }}">
+            {% else %}
+                <span class="logo-mark" aria-hidden="true">
+                    <svg viewBox="0 0 1390 670"><use href="#hand-left"/></svg>
+                    <svg viewBox="0 0 1390 670"><use href="#hand-right"/></svg>
+                    <svg viewBox="0 0 1390 670"><use href="#hand-in"/></svg>
+                </span>
+                <span class="logo-name">
+                    <span class="logo-text">{{ site.site_name }}</span>
+                    <span class="logo-shine" aria-hidden="true"><span>{{ site.site_name }}</span></span>
+                </span>
+            {% endif %}
+        </a>
+
+        <div class="nav-right">
+            <nav aria-label="More">
+                <ul>{% for item in main_menu|slice:"4:" %}{% include "frontend/partials/nav_item.html" %}{% endfor %}</ul>
+            </nav>
+
+            <div class="header-actions" data-intro>
+                {% if user.is_authenticated %}
+                    <div class="user-menu" id="user-menu">
+                        <button type="button" class="user-button" aria-expanded="false" aria-controls="user-panel">
+                            <span class="user-letter" aria-hidden="true">{{ user.get_full_name|default:user.email|slice:":1"|upper }}</span>
+                            <span class="user-name">{{ user.first_name|default:user.email }}</span>
+                            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+                        </button>
+                        <div class="user-panel" id="user-panel" hidden>
+                            <a href="{% url 'accounts:home' %}" data-stagger>{{ user.get_role_display }} dashboard</a>
+                            <form method="post" action="{% url 'accounts:logout' %}" data-stagger>
+                                {% csrf_token %}
+                                <button type="submit">Log out</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a class="button button-quiet" href="{% url 'accounts:login' %}">{{ site.login_text }}</a>
+                    <span class="magnetic" data-magnetic><a class="button button-gold" href="{% url 'accounts:signup' %}">{{ site.start_text }}</a></span>
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="button" class="hamburger" id="hamburger" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
+
+{# This is outside the header, because it must cover the full screen. #}
+<div class="mobile-menu leather" id="mobile-menu" data-lenis-prevent hidden>
+    <nav aria-label="Mobile">
+        <ul>
+            {% for item in main_menu %}
+                <li>
+                    <div class="mobile-row" data-reveal>
+                        <a class="mobile-link" href="{{ item.url }}" {% if item.is_current %}aria-current="page"{% endif %}>{{ item.label }}</a>
+                        {% if item.groups %}
+                            <button type="button" class="mobile-toggle" aria-expanded="false" aria-controls="mobile-{{ item.page }}" aria-label="{{ item.label }} menu">
+                                <svg viewBox="0 0 12 12" width="20" height="20" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+                            </button>
+                        {% endif %}
+                    </div>
+                    {% if item.groups %}
+                        <div class="mobile-groups" id="mobile-{{ item.page }}" hidden>
+                            {% for group in item.groups %}
+                                {% if group.title %}<p class="mega-group-title">{{ group.title }}</p>{% endif %}
+                                <ul>{% for link in group.links %}<li><a href="{{ link.url }}">{{ link.name }}</a></li>{% endfor %}</ul>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <div class="mobile-actions" data-reveal>
+            {% if user.is_authenticated %}
+                <a class="button button-gold" href="{% url 'accounts:home' %}">{{ user.get_role_display }} dashboard</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="button button-quiet">Log out</button>
+                </form>
+            {% else %}
+                <a class="button button-gold" href="{% url 'accounts:signup' %}">{{ site.start_text }}</a>
+                <a class="button button-quiet" href="{% url 'accounts:login' %}">{{ site.login_text }}</a>
+            {% endif %}
+        </div>
+    </nav>
+</div>

@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin login | Dzaaai</title>
+    {% include "backend/_favicon.html" %}
+    <link rel="stylesheet" href="{% static 'backend/css/style.css' %}">
+</head>
+<body class="login-page">
+    <main class="login-box">
+        <img src="{% static 'backend/images/logo.jpg' %}" alt="Dzaaai" width="496" height="416">
+        <div class="login-form">
+        <h1>Admin login</h1>
+
+        {% for error in form.non_field_errors %}
+            <p class="message error" role="alert">{{ error }}</p>
+        {% endfor %}
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <label for="{{ form.username.id_for_label }}">Email</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+
+            <button type="submit" class="button">Log in</button>
+        </form>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{% extends "backend/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ title }}</h1>
+        <p class="about">{{ about }}</p>
+    </div>
+    {% if add_url %}<a class="button" href="{{ add_url }}">Add {{ one }}</a>{% endif %}
+</div>
+
+<form method="get" class="filters" role="search">
+    <div>
+        <label for="q">Search</label>
+        <input type="search" id="q" name="q" value="{{ search }}">
+    </div>
+    {% for filter in filters %}
+        <div>
+            <label for="filter-{{ filter.name }}">{{ filter.label|capfirst }}</label>
+            <select id="filter-{{ filter.name }}" name="{{ filter.name }}">
+                <option value="">All</option>
+                {% for value, text in filter.choices %}
+                    <option value="{{ value }}" {% if value == filter.selected %}selected{% endif %}>{{ text }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    {% endfor %}
+    <button type="submit" class="button button-light">Search</button>
+    {% if is_filtered %}<a href="{{ list_url }}">Clear</a>{% endif %}
+</form>
+
+<section class="panel">
+    {% if rows %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        {% for heading in headings %}<th scope="col">{{ heading }}</th>{% endfor %}
+                        {% if can_toggle %}<th scope="col">Website</th>{% endif %}
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            {% for cell in row.cells %}
+                                <td>{% if forloop.first %}<a href="{{ row.edit_url }}">{{ cell }}</a>{% else %}{{ cell|default_if_none:"-" }}{% endif %}</td>
+                            {% endfor %}
+                            {% if can_toggle %}
+                                <td>{% if row.item.is_active %}<span class="status active">Shown</span>{% else %}<span class="status">Hidden</span>{% endif %}</td>
+                            {% endif %}
+                            <td>
+                                <div class="actions">
+                                    {% for label, url in row.actions %}
+                                        <form method="post" action="{{ url }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="button-link" aria-label="{{ label }} {{ row.item }}">{{ label }}</button>
+                                        </form>
+                                    {% endfor %}
+                                    <a href="{{ row.edit_url }}" aria-label="Open {{ row.item }}">Open</a>
+                                    {% if row.toggle_url %}
+                                        <form method="post" action="{{ row.toggle_url }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="button-link" aria-label="{% if row.item.is_active %}Hide{% else %}Show{% endif %} {{ row.item }}">{% if row.item.is_active %}Hide{% else %}Show{% endif %}</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if row.delete_url %}<a class="danger" href="{{ row.delete_url }}" aria-label="Delete {{ row.item }}">Delete</a>{% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elif is_filtered %}
+        <p class="empty">Nothing matches your search. <a href="{{ list_url }}">Show all</a></p>
+    {% else %}
+        <p class="empty">Nothing here yet.{% if add_url %} <a href="{{ add_url }}">Add the first {{ one }}</a>{% endif %}</p>
+    {% endif %}
+</section>
+
+{% if is_paginated %}
+    <nav class="pages" aria-label="Pages">
+        {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

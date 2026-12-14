@@ -1,0 +1,144 @@
+{% extends "backend/base.html" %}
+{% load core_tags %}
+
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Overview</h1>
+    <div class="quick">
+        <a class="button" href="{% url 'dashboard:payment_add' %}">Record a payment</a>
+        <a class="button button-light" href="{% url 'dashboard:enrollment_add' %}">Enrol a student</a>
+    </div>
+</div>
+
+{% if steps %}
+<section class="panel guide">
+    <div class="panel-head">
+        <h2>How to start</h2>
+        <p class="guide-count">{{ steps_done }} of {{ steps|length }} done</p>
+    </div>
+    <progress value="{{ steps_done }}" max="{{ steps|length }}" aria-label="Setup steps done"></progress>
+    <ol>
+        {% for step in steps %}
+            <li {% if step.done %}class="done"{% endif %}>
+                <span class="step-number" aria-hidden="true">{% if step.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+                <div>
+                    {% if step.done %}
+                        <span class="step-name">{{ step.label }}</span>
+                        <span class="step-about">Done</span>
+                    {% else %}
+                        <a class="step-name" href="{{ step.url }}">{{ step.label }}</a>
+                        <span class="step-about">{{ step.about }}</span>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+</section>
+{% endif %}
+
+<div class="today">
+    <section class="money" aria-label="Money">
+        <div>
+            <p class="label">Received this month</p>
+            <p class="money-value">{{ money.this_month|rupees }}</p>
+        </div>
+        <div>
+            <p class="label">Course fees left to collect</p>
+            <p class="money-value">{{ money.fees_left|rupees }}</p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Waiting for you</h2>
+        {% if waiting %}
+            <ul class="tasks">
+                {% for task in tasks %}
+                    {% if task.count %}
+                        <li><a href="{{ task.url }}"><span>{{ task.label }}</span> <span class="task-count">{{ task.count }}</span></a></li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">Nothing is waiting. New companies to approve, enquiries, demo bookings, hiring requests and quote requests will show here.</p>
+        {% endif %}
+    </section>
+</div>
+
+<h2 class="section-title">Your business</h2>
+<div class="divisions">
+    {% for division in divisions %}
+        <section class="panel division">
+            <h3>{% include "backend/_icon.html" with name=division.icon %}{{ division.title }}</h3>
+            {% if division.flow %}
+                <ol class="flow" aria-label="How it works">
+                    {% for step in division.flow %}<li>{{ step }}</li>{% endfor %}
+                </ol>
+            {% endif %}
+            <dl>
+                {% for label, number in division.numbers %}
+                    <div><dt>{{ label }}</dt><dd>{{ number }}</dd></div>
+                {% endfor %}
+            </dl>
+        </section>
+    {% endfor %}
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Latest payments</h2>
+        <a href="{% url 'dashboard:payment_add' %}">Record a payment</a>
+    </div>
+    {% if recent_payments %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>Receipt</th><th>Paid for</th><th>Method</th><th>Date</th><th class="number">Amount</th></tr>
+                </thead>
+                <tbody>
+                    {% for payment in recent_payments %}
+                        <tr>
+                            <td><a href="{% url 'dashboard:payment_edit' payment.pk %}">{{ payment.receipt_number }}</a></td>
+                            <td>{{ payment.paid_for }}</td>
+                            <td>{{ payment.get_method_display }}</td>
+                            <td>{{ payment.paid_at|date:"d M Y" }}</td>
+                            <td class="number">{{ payment.amount|rupees }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No payments yet. Record the first one when a student pays.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>Latest enrolments</h2>
+        <a href="{% url 'dashboard:enrollment_add' %}">Add an enrolment</a>
+    </div>
+    {% if recent_enrollments %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>Student</th><th>Batch</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for enrollment in recent_enrollments %}
+                        <tr>
+                            <td><a href="{% url 'dashboard:enrollment_edit' enrollment.pk %}">{{ enrollment.student }}</a></td>
+                            <td>{{ enrollment.batch }}</td>
+                            <td>{{ enrollment.created_at|date:"d M Y" }}</td>
+                            <td><span class="status {{ enrollment.status }}">{{ enrollment.get_status_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No enrolments yet. Add a course and a batch first, then enrol a student.</p>
+    {% endif %}
+</section>
+{% endblock %}

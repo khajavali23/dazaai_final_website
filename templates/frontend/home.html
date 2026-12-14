@@ -1,0 +1,55 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block css %}<link rel="stylesheet" href="{% static 'frontend/css/home.css' %}">{% endblock %}
+{% block js %}<script defer src="{% static 'frontend/js/home.js' %}"></script>{% endblock %}
+{% block body_class %}home{% endblock %}
+
+{% block content %}
+{# 1. The hands join into a heart. On scroll, the heart opens into the next part. #}
+<div class="opening-track" id="opening-track">
+    <section class="opening leather" id="opening" style="--chars: {{ longest_line }}; --word: {{ longest_word }}">
+        <h1 class="opening-title">
+            {% for line in title_lines %}
+                <span class="line line-{{ forloop.counter }}"><span data-line>{{ line }}</span></span>
+            {% endfor %}
+        </h1>
+
+        <div class="mark" id="mark" aria-hidden="true">
+            <svg class="hand" id="hand-l" viewBox="0 0 1390 670"><use href="#hand-left"/></svg>
+            <svg class="hand" id="hand-r" viewBox="0 0 1390 670"><use href="#hand-right"/></svg>
+            <svg class="hand" id="hand-a" viewBox="0 0 1390 670"><use href="#hand-in"/></svg>
+            <div class="glint" id="glint"><span></span></div>
+            <svg class="heart" id="heart" viewBox="0 0 1390 670"><use href="#heart-shape"/></svg>
+        </div>
+
+        {% if hero %}
+            <div class="opening-note" data-note>
+                {% if hero.subtitle %}<p>{{ hero.subtitle }}</p>{% endif %}
+                {% if hero.primary_button_text and hero.primary_button_link %}<a class="text-link" href="{{ hero.primary_button_link }}">{{ hero.primary_button_text }}</a>{% endif %}
+                {% if hero.secondary_button_text and hero.secondary_button_link %}<a class="text-link" href="{{ hero.secondary_button_link }}">{{ hero.secondary_button_text }}</a>{% endif %}
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+{# 2. The three parts of the company, in very big words on gold. #}
+<section class="divisions" id="divisions">
+    <ul>
+        {% for item in main_menu %}
+            {% if item.page in "staffing training services" %}
+                <li class="division" data-division>
+                    <a href="{{ item.url }}">
+                        <span class="division-fill leather" aria-hidden="true"></span>
+                        <strong class="division-name"><span data-slide>{{ item.label }}</span></strong>
+                        <span class="division-about">
+                            <span class="division-tagline">{{ item.tagline }}</span>
+                            <span class="division-items">{% for group in item.groups %}{% for link in group.links %}<span>{{ link.name }}</span> {% endfor %}{% endfor %}</span>
+                        </span>
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

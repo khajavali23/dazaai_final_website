@@ -1,0 +1,31 @@
+{% extends "backend/base.html" %}
+
+{% block title %}{% if heading %}{{ heading }}{% else %}Add {{ one }}{% endif %}{% endblock %}
+
+{% block content %}
+{% block page_head %}
+<p class="back"><a href="{{ list_url }}">Back to {{ title|lower }}</a></p>
+<h1>{% if heading %}{{ heading }}{% else %}Add {{ one }}{% endif %}</h1>
+{% endblock %}
+
+{% include "backend/_facts.html" %}
+
+<form method="post" enctype="multipart/form-data" class="edit-form">
+    {% csrf_token %}
+    {% block errors %}
+        {% if form.errors %}<p class="message error" role="alert">Please correct the fields marked below.</p>{% endif %}
+        {{ form.non_field_errors }}
+    {% endblock %}
+
+    <section class="panel">
+        {% include "backend/_fields.html" %}
+    </section>
+
+    {% block more_fields %}{% endblock %}
+
+    <div class="form-actions">
+        <button type="submit" class="button">Save {{ one }}</button>
+        {% block cancel %}<a href="{{ list_url }}">Cancel</a>{% endblock %}
+    </div>
+</form>
+{% endblock %}

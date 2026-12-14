@@ -1,0 +1,24 @@
+{% extends "backend/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% if back %}<p class="back"><a href="{{ back.1 }}">{{ back.0 }}</a></p>{% endif %}
+<div class="portal-head">
+    <h1>{{ title }}</h1>
+    {% if about %}<p class="about">{{ about }}</p>{% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="edit-form">
+    {% csrf_token %}
+    {% if form.errors %}<p class="message error" role="alert">Please correct the fields marked below.</p>{% endif %}
+    {{ form.non_field_errors }}
+    <section class="panel">
+        {% include "backend/_fields.html" %}
+    </section>
+    <div class="form-actions">
+        <button type="submit" class="button">{{ button }}</button>
+        {% if back %}<a href="{{ back.1 }}">Cancel</a>{% endif %}
+    </div>
+</form>
+{% endblock %}

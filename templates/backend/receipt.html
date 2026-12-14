@@ -1,0 +1,29 @@
+{% extends "backend/base.html" %}
+{% load core_tags %}
+
+{% block title %}Receipt {{ payment.receipt_number }}{% endblock %}
+
+{% block content %}
+<p class="back no-print"><a href="{{ back_url }}">Go back</a></p>
+
+<article class="panel receipt">
+    <header>
+        <h1>{{ site.site_name }}</h1>
+        {% if site.address %}<p>{{ site.address|linebreaksbr }}</p>{% endif %}
+        <p>{{ site.phone }} {{ site.email }}</p>
+    </header>
+    <h2>Payment receipt</h2>
+    <dl class="receipt-lines">
+        <div><dt>Receipt number</dt><dd>{{ payment.receipt_number }}</dd></div>
+        <div><dt>Date</dt><dd>{{ payment.paid_at|date:"d M Y" }}</dd></div>
+        <div><dt>Received from</dt><dd>{{ person }}</dd></div>
+        <div><dt>For</dt><dd>{{ payment.paid_for_name }}</dd></div>
+        <div><dt>Method</dt><dd>{{ payment.get_method_display }}</dd></div>
+        {% if payment.reference_number %}<div><dt>Reference number</dt><dd>{{ payment.reference_number }}</dd></div>{% endif %}
+        <div class="receipt-total"><dt>Amount received</dt><dd>{{ payment.amount|rupees }}</dd></div>
+        <div><dt>Balance left</dt><dd>{{ payment.paid_for.balance|rupees }}</dd></div>
+    </dl>
+</article>
+
+<button type="button" class="button no-print" id="print-button">Print or save as PDF</button>
+{% endblock %}

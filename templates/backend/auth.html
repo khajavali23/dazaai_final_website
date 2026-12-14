@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | Dzaaai</title>
+    {% include "backend/_favicon.html" %}
+    <link rel="stylesheet" href="{% static 'backend/css/style.css' %}">
+</head>
+<body class="login-page">
+    <main class="login-box">
+        <img src="{% static 'backend/images/logo.jpg' %}" alt="Dzaaai" width="496" height="416">
+        <div class="login-form">
+            <h1>{{ title }}</h1>
+            {% if about %}<p class="about">{{ about }}</p>{% endif %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}" role="status">{{ message }}</p>
+            {% endfor %}
+
+            {% if form %}
+                {% for error in form.non_field_errors %}
+                    <p class="message error" role="alert">{{ error }}</p>
+                {% endfor %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                    {% include "backend/_fields.html" %}
+                    <button type="submit" class="button">{{ button }}</button>
+                </form>
+            {% endif %}
+
+            {% if links %}
+                <ul class="auth-links">
+                    {% for text, url in links %}<li><a href="{{ url }}">{{ text }}</a></li>{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

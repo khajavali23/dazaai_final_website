@@ -1,0 +1,4 @@
+Django==6.1.4
+python-decouple==3.8
+pillow==13.0.0
+razorpay==2.0.1

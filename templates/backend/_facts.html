@@ -1,0 +1,31 @@
+{# Facts and tables. Used by dashboard edit pages and by portal pages. #}
+{% if summary %}
+    <dl class="panel summary">
+        {% for label, value in summary %}
+            <div><dt>{{ label }}</dt><dd>{{ value|linebreaksbr }}</dd></div>
+        {% endfor %}
+    </dl>
+{% endif %}
+
+{% for box in related %}
+    <section class="panel related">
+        <div class="panel-head">
+            <h2>{{ box.title }}</h2>
+            {% if box.add %}<a href="{{ box.add.1 }}">{{ box.add.0 }}</a>{% endif %}
+        </div>
+        {% if box.rows %}
+            <div class="table-scroll">
+                <table>
+                    <thead><tr>{% for heading in box.headings %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                        {% for url, cells in box.rows %}
+                            <tr>{% for cell in cells %}<td>{% if forloop.first and url %}<a href="{{ url }}">{{ cell }}</a>{% else %}{{ cell|default_if_none:"-" }}{% endif %}</td>{% endfor %}</tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">{{ box.empty }}</p>
+        {% endif %}
+    </section>
+{% endfor %}

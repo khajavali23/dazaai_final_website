@@ -1,0 +1,30 @@
+{% extends "backend/portal_page.html" %}
+{% load static %}
+
+{% block media %}
+<section class="class-video" aria-label="Class video">
+    {% if class_session.video_file %}
+        <video controls playsinline preload="metadata" controlslist="nodownload" src="{{ class_session.video_file.url }}"
+            {% if can_track %}id="class-video" data-parts="{{ parts }}" data-url="{% url 'training:student_progress' class_session.pk %}"{% endif %}></video>
+        {% if can_track %}
+            <p id="video-progress" role="status">{% if record.watched_at %}You watched this video.{% else %}You watched {{ record.percent|default:0 }}% of this video.{% endif %}</p>
+            {{ seen_parts|json_script:"seen-parts" }}
+            <form hidden id="video-form">{% csrf_token %}</form>
+            <script src="{% static 'backend/js/video.js' %}"></script>
+        {% endif %}
+    {% elif class_session.video_link %}
+        <a class="button" href="{{ class_session.video_link }}" target="_blank" rel="noopener noreferrer">Open the video</a>
+        {% if can_track and record.watched_at %}
+            <p>You watched this video.</p>
+        {% elif can_track %}
+            <p>After you watch it, click the button below. Your trainer will see it.</p>
+            <form method="post" action="{% url 'training:student_watched' class_session.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="button button-light">I watched this video</button>
+            </form>
+        {% endif %}
+    {% elif can_track %}
+        <p class="notice">Your trainer has not added the video yet. Please check again later.</p>
+    {% endif %}
+</section>
+{% endblock %}

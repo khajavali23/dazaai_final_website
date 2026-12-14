@@ -1,0 +1,16 @@
+{% extends "backend/base.html" %}
+
+{% block title %}Delete {{ one }}{% endblock %}
+
+{% block content %}
+<p class="back"><a href="{{ list_url }}">Back to {{ title|lower }}</a></p>
+<h1>Delete {{ object }}?</h1>
+<section class="panel">
+    <p>You cannot undo this.{% if can_toggle %} If you only want to remove it from the website, hide it instead.{% endif %}</p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="button button-danger">Delete {{ one }}</button>
+        <a href="{{ list_url }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}
