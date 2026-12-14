@@ -162,6 +162,11 @@ class MenuItem(DisplayModel):
     tagline = models.CharField(
         max_length=150, blank=True, help_text="One line. It shows in the big dropdown."
     )
+    button_text = models.CharField(
+        max_length=30,
+        blank=True,
+        help_text="The button on the home page. Only for Staffing, Training and Services.",
+    )
 
     def __str__(self):
         return self.label

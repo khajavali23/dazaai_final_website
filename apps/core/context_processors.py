@@ -1,5 +1,6 @@
 """
-Data that every website page can use: {{ site }} and {{ main_menu }}.
+Data that every website page can use: {{ site }}, {{ main_menu }} and
+{{ departments }} (the menu items of Staffing, Training and Services).
 
 It is lazy: the database is asked only when a template uses the data. So the
 dashboard pages do not become slower.
@@ -14,10 +15,17 @@ from apps.training.models import Course, TrainingService
 from .models import MenuItem, SiteSettings
 
 
+DEPARTMENTS = (MenuItem.Page.STAFFING, MenuItem.Page.TRAINING, MenuItem.Page.SERVICES)
+
+
 def website(request):
+    main_menu = SimpleLazyObject(lambda: build_main_menu(request))
     return {
         "site": SimpleLazyObject(SiteSettings.load),
-        "main_menu": SimpleLazyObject(lambda: build_main_menu(request)),
+        "main_menu": main_menu,
+        "departments": SimpleLazyObject(
+            lambda: [item for item in main_menu if item["page"] in DEPARTMENTS]
+        ),
     }
 
 
@@ -29,6 +37,7 @@ def build_main_menu(request):
             "page": item.page,
             "label": item.label,
             "tagline": item.tagline,
+            "button_text": item.button_text,
             "url": reverse(f"core:{item.page}"),
             "is_current": item.page == current,
             "groups": get_groups(item),

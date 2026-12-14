@@ -55,6 +55,24 @@ class HeaderTests(TestCase):
         self.assertEqual(menu["services"]["groups"], [])
         self.assertContains(self.open("training"), 'id="python"')
 
+    def test_home_shows_the_departments_from_the_database(self):
+        StaffingService.objects.create(name="Bulk Hiring", short_description="Many")
+        MenuItem.objects.filter(page="staffing").update(label="Hire", button_text="Find staff")
+        MenuItem.objects.filter(page="training").update(is_active=False)
+        page = self.open()
+        self.assertEqual(
+            [item["page"] for item in page.context["departments"]], ["staffing", "services"]
+        )
+        for text in ("Hire</h2>", "Find staff", "/staffing/#bulk-hiring", "1 / 2", "2 / 2"):
+            self.assertContains(page, text)
+        self.assertNotContains(page, "department-training")
+
+    def test_home_opens_without_departments(self):
+        MenuItem.objects.update(is_active=False)
+        page = self.open()
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, 'id="departments"')
+
     def test_login_buttons_and_user_menu(self):
         self.assertContains(self.open(), reverse("accounts:signup"))
         for role, text in [("student", "Student dashboard"), ("client", "Client dashboard"),

@@ -33,23 +33,37 @@
     </section>
 </div>
 
-{# 2. The three parts of the company, in very big words on gold. #}
-<section class="divisions" id="divisions">
-    <ul>
-        {% for item in main_menu %}
-            {% if item.page in "staffing training services" %}
-                <li class="division" data-division>
-                    <a href="{{ item.url }}">
-                        <span class="division-fill leather" aria-hidden="true"></span>
-                        <strong class="division-name"><span data-slide>{{ item.label }}</span></strong>
-                        <span class="division-about">
-                            <span class="division-tagline">{{ item.tagline }}</span>
-                            <span class="division-items">{% for group in item.groups %}{% for link in group.links %}<span>{{ link.name }}</span> {% endfor %}{% endfor %}</span>
-                        </span>
-                    </a>
-                </li>
-            {% endif %}
+{# 2. Three hands, three departments. Each hand of the logo brings one department. #}
+{% if departments %}
+<div class="departments" id="departments" style="--count: {{ departments|length }}">
+    <div class="stage">
+        {% for item in departments %}
+            <section class="department department-{{ item.page }}{% if item.page == "training" %} leather{% endif %}" data-department style="--chars: {{ item.label|length }}">
+                <svg class="department-hand" data-hand viewBox="0 0 1390 670" aria-hidden="true"><use href="#{% if item.page == "staffing" %}hand-left{% elif item.page == "training" %}hand-right{% else %}hand-in{% endif %}"/></svg>
+                <h2 class="department-name" data-name>{{ item.label }}</h2>
+                <div class="department-about">
+                    {% if item.tagline %}<p class="department-tagline" data-part>{{ item.tagline }}</p>{% endif %}
+                    {% if item.groups %}
+                        <ul class="department-items">
+                            {% for group in item.groups %}{% for link in group.links %}<li data-part><a href="{{ link.url }}">{{ link.name }}</a></li>{% endfor %}{% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if item.button_text %}<p data-part><a class="button department-button" href="{{ item.url }}">{{ item.button_text }}</a></p>{% endif %}
+                </div>
+                <p class="department-count" aria-hidden="true">{{ forloop.counter }} / {{ departments|length }}</p>
+            </section>
         {% endfor %}
-    </ul>
-</section>
+
+        {# The end: all hands join, with the names around them. #}
+        <nav class="together leather" id="together" aria-label="{{ site.site_name }}">
+            <div class="together-mark" aria-hidden="true">
+                <svg class="hand" data-join="left" viewBox="0 0 1390 670"><use href="#hand-left"/></svg>
+                <svg class="hand" data-join="right" viewBox="0 0 1390 670"><use href="#hand-right"/></svg>
+                <svg class="hand" data-join="in" viewBox="0 0 1390 670"><use href="#hand-in"/></svg>
+            </div>
+            {% for item in departments %}<a class="together-name together-{{ item.page }}" href="{{ item.url }}"><span data-together>{{ item.label }}</span></a>{% endfor %}
+        </nav>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

@@ -65,7 +65,7 @@ class MenuItemSection(ContentSection):
         ("Order", "display_order"),
     ]
     search_fields = ["label"]
-    fields = ["label", "tagline", "display_order", "is_active"]
+    fields = ["label", "tagline", "button_text", "display_order", "is_active"]
     can_add = False  # one link for each page, and the pages are in the code
     can_delete = False
 

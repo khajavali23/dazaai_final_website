@@ -71,19 +71,97 @@
     if (lines[1]) scroll.fromTo(lines[1].parentElement, { x: 0 }, { x: () => window.innerWidth, duration: 0.6, ease: "power1.in" }, 0.02);
     if (note) scroll.fromTo(note, { opacity: 1 }, { opacity: 0, duration: 0.15 }, 0.02);
 
-    // ---------- 4. Divisions: the big words slide in with the scroll ----------
+    // ---------- 4. Three hands, three departments ----------
 
-    gsap.utils.toArray("[data-division]").forEach((row, index) => {
-        gsap.fromTo(
-            row.querySelector("[data-slide]"),
-            { x: () => window.innerWidth * (index % 2 ? 0.34 : -0.34) },
-            { x: 0, ease: "power2.out", scrollTrigger: { trigger: row, start: "top bottom", end: "top 40%", scrub: 0.6, invalidateOnRefresh: true } },
-        );
-        gsap.from(row.querySelector(".division-about"), {
-            opacity: 0,
-            y: 40,
-            duration: 0.9,
-            scrollTrigger: { trigger: row, start: "top 62%" },
+    const section = document.getElementById("departments");
+    if (!section) return;
+    const screens = gsap.utils.toArray("[data-department]");
+    const together = document.getElementById("together");
+
+    screens.forEach((screen) => splitLetters(screen.querySelector("[data-name]")));
+
+    // The first department comes in while the gold screen moves up.
+    addDepartment(
+        gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: section, start: "top 62%", end: "top top", scrub: 0.6, invalidateOnRefresh: true },
+        }),
+        screens[0],
+        0,
+    );
+
+    // Then the stage stays, and each new screen slides over the old one.
+    // One department: 1 to slide in, 0.8 to look at it. "arrive" is when each screen is ready.
+    const STEP = 1.8;
+    const arrive = [0];
+    const story = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
+    });
+    [...screens.slice(1), together].forEach((screen, index) => {
+        const start = 0.4 + index * STEP;
+        const old = screens[index];
+        story
+            .fromTo(screen, { yPercent: 100 }, { yPercent: 0, duration: 0.8 }, start)
+            .fromTo(old, { scale: 1, opacity: 1 }, { scale: 0.9, opacity: 0.45, duration: 0.8, immediateRender: false }, start)
+            .set(old, { opacity: 0 }, start + 0.8); // covered now, so it must not shine through later
+        if (screen === together) addTogether(story, start + 0.25);
+        else addDepartment(story, screen, start + 0.25);
+        arrive.push(start + 1.1);
+    });
+    story.to({}, { duration: 0.4 }); // time to look at the last screen
+
+    // Keyboard: Tab can go to a link on a screen that is not showing yet. Go to it.
+    [...screens, together].forEach((screen, index) => {
+        screen.addEventListener("focusin", (event) => {
+            if (!event.target.matches(":focus-visible")) return;
+            const { start, end } = story.scrollTrigger;
+            const top = start + (end - start) * (arrive[index] / story.duration()) + 2;
+            if (window.site.lenis) window.site.lenis.scrollTo(top, { immediate: true, force: true });
+            else window.scrollTo(0, top);
         });
     });
+
+    // The hand comes from its side and brings the big word with it.
+    function addDepartment(timeline, screen, at) {
+        const side = screen.classList.contains("department-training") ? 1 : -1;
+        const name = screen.querySelector("[data-name]");
+        const letters = [...name.querySelectorAll(".letter")];
+        const parts = screen.querySelectorAll("[data-part]");
+        if (side === 1) letters.reverse();
+        // Hidden until their turn, also after the window changes its size.
+        gsap.set(letters, { yPercent: 125 });
+        gsap.set(parts, { opacity: 0, y: 36 });
+        timeline
+            .fromTo(screen.querySelector("[data-hand]"), { x: () => side * window.innerWidth * 0.75, rotation: side * 12 }, { x: 0, rotation: 0, duration: 0.8, ease: "power2.out" }, at)
+            .fromTo(name, { x: () => side * window.innerWidth * 0.3 }, { x: 0, duration: 0.8, ease: "power2.out" }, at)
+            .fromTo(letters, { yPercent: 125 }, { yPercent: 0, duration: 0.4, ease: "power2.out", stagger: { amount: 0.3 } }, at + 0.05)
+            .fromTo(parts, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", stagger: { amount: 0.3 } }, at + 0.3);
+    }
+
+    function addTogether(timeline, at) {
+        gsap.set("[data-together]", { yPercent: 125 });
+        const move = { x: 0, rotation: 0, duration: 0.7, ease: "power2.out" };
+        timeline
+            .fromTo("[data-join=left]", { x: () => -window.innerWidth * 0.85, rotation: -12 }, move, at)
+            .fromTo("[data-join=right]", { x: () => window.innerWidth * 0.85, rotation: 12 }, move, at)
+            .fromTo("[data-join=in]", { x: () => -window.innerWidth }, { x: 0, duration: 0.6, ease: "power2.out" }, at + 0.3)
+            .fromTo("[data-together]", { yPercent: 125 }, { yPercent: 0, duration: 0.4, ease: "power2.out", stagger: 0.12 }, at + 0.4);
+    }
+
+    // Puts each letter in its own box. Screen readers still read the whole word.
+    function splitLetters(name) {
+        const text = name.textContent;
+        name.setAttribute("aria-label", text);
+        name.replaceChildren(...Array.from(text, (character) => {
+            const box = document.createElement("span");
+            const letter = document.createElement("span");
+            box.className = "letter-box";
+            box.ariaHidden = "true";
+            letter.className = "letter";
+            letter.textContent = character;
+            box.append(letter);
+            return box;
+        }));
+    }
 })();

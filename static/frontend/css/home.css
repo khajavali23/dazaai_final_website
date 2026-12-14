@@ -1,10 +1,10 @@
-/* Home page: the opening with the hands, then the three divisions. */
+/* Home page: the opening with the hands, then the three departments. */
 
 /* ---------- Opening ---------- */
 .opening { position: relative; display: grid; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
 .can-move .opening-track { height: 280vh; }
-/* The divisions come in while the screen is still gold from the heart. */
-.can-move .divisions { margin-top: -62vh; }
+/* The departments come in while the screen is still gold from the heart. */
+.can-move .departments { margin-top: -62vh; }
 .can-move .opening { position: sticky; top: 0; }
 
 /* The letters fill the width, but never get taller than the screen allows. */
@@ -34,19 +34,81 @@
 
 .opening-note { position: absolute; bottom: 5vh; left: var(--edge); display: grid; gap: 12px; max-width: 17ch; font-size: 1.25rem; line-height: 1.3; }
 
-/* ---------- Divisions ---------- */
-.divisions { position: relative; overflow: hidden; padding-block: 4vh 8vh; background: var(--gold); color: var(--plum-ink); }
-.division a { position: relative; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px; align-items: center; padding: 3.2vw var(--edge); text-decoration: none; }
-.division-fill { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.division-name { position: relative; font-size: clamp(4.25rem, 15.2vw, 18rem); font-weight: 500; line-height: 0.82; letter-spacing: -0.065em; transition: color 0.3s; }
-.division-name span { display: block; width: max-content; padding-bottom: 0.12em; }
-.division-about { position: relative; display: grid; gap: 16px; transition: color 0.3s; }
-.division-tagline { font-size: clamp(1.375rem, 1.9vw, 1.875rem); line-height: 1.15; letter-spacing: -0.015em; }
-.division-items { display: flex; flex-wrap: wrap; gap: 2px 18px; max-height: 7.6em; overflow: hidden; font-size: 1.0625rem; line-height: 1.45; }
-.division a:is(:hover, :focus-visible) .division-fill { transform: none; }
-.division a:is(:hover, :focus-visible) .division-name { color: var(--gold); }
-.division a:is(:hover, :focus-visible) .division-about { color: var(--text); }
-.division a:focus-visible { outline: 3px solid var(--plum-ink); outline-offset: -6px; }
+/* ---------- Departments ---------- */
+/* Without animation, the screens are one below the other. With animation, they
+   lie on top of each other in a stage that stays on the screen (see .can-move). */
+:root { --rose: #f0d0cd; }
+.departments { position: relative; background: var(--gold); }
+.stage { overflow: clip; background: var(--plum-deep); }
+.can-move .departments { height: calc(150vh + var(--count) * 165vh); }
+.can-move .stage { position: sticky; top: 0; display: grid; height: 100vh; height: 100svh; min-height: 560px; }
+.can-move .stage > * { grid-area: 1 / 1; height: 100%; min-height: 0; }
+
+.department {
+    --ink: var(--plum-ink);
+    --hand: var(--plum);
+    position: relative;
+    display: grid;
+    min-height: 100vh;
+    padding: calc(var(--header-height) + 2vh) var(--edge) 4vh;
+    overflow: clip;
+    color: var(--ink);
+}
+.department-staffing { grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1fr); background: var(--gold); }
+.department-training { --ink: var(--text); --hand: initial; grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1fr); }
+.department-services { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); background: var(--rose); }
+
+/* The big word. It fills the width, but leaves room for the hand. */
+.department-name {
+    grid-column: 1 / -1;
+    width: max-content;
+    margin-left: -0.04em;
+    font-size: min(calc((100vw - 2 * var(--edge)) / (var(--chars) * 0.42)), 38vh);
+    margin-bottom: 0.15em;
+    font-weight: 500;
+    line-height: 0.82;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+}
+.department-training .department-name { margin-left: auto; color: var(--gold); }
+.letter-box { display: inline-block; overflow: clip; overflow-clip-margin: 0; padding: 0.08em 0.06em 0.24em; margin: -0.08em -0.06em -0.24em; white-space: pre; }
+.letter { display: inline-block; }
+
+.department-hand { position: absolute; width: min(72vw, 112vh); aspect-ratio: 1390 / 670; overflow: visible; pointer-events: none; }
+.department-staffing .department-hand { top: 9vh; left: -3vw; }
+.department-training .department-hand { top: 9vh; right: -1vw; }
+.department-services .department-hand { bottom: 4vh; left: -6vw; width: min(70vw, 112vh); }
+
+.department-about { position: relative; display: grid; align-content: start; justify-items: start; gap: 2.6vh; grid-column: 2; }
+.department-staffing .department-about, .department-training .department-about { grid-row: 1; padding-top: 3vh; }
+.department-training .department-about { grid-column: 1; }
+.department-services .department-about { align-content: end; padding-bottom: 5vh; }
+.department-staffing .department-name, .department-training .department-name { grid-row: 2; }
+.department-tagline { max-width: 20ch; font-size: clamp(1.5rem, min(2.5vw, 4.2vh), 2.5rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.department-items { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 clamp(20px, 3vw, 48px); font-size: clamp(1rem, 2.3vh, 1.25rem); line-height: 1.25; }
+.department-items:has(li:nth-child(13)) { grid-template-columns: repeat(3, max-content); column-gap: 28px; }
+.department-items a { display: block; padding-block: 0.28em; text-decoration: none; transition: opacity 0.25s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) {
+    .department-items:hover a:not(:hover) { opacity: 0.45; }
+    .department-items a:hover { transform: translateX(8px); }
+}
+.department-button { background: var(--plum); color: var(--text); }
+.department-training .department-button { background: var(--foil); color: var(--plum-ink); }
+.department :focus-visible { outline-color: var(--ink); }
+.department-count { position: absolute; right: var(--edge); bottom: 3vh; font-variant-numeric: tabular-nums; }
+.department-training .department-count { right: auto; left: var(--edge); }
+
+/* ---------- The three hands together ---------- */
+.together { position: relative; display: grid; min-height: 100vh; padding: calc(var(--header-height) + 2vh) var(--edge) 4vh; overflow: clip; }
+.together-mark { position: relative; grid-area: 1 / 1; place-self: center; width: min(58vw, 84vh); aspect-ratio: 1390 / 670; }
+.together-name { position: relative; grid-area: 1 / 1; overflow: clip; padding: 0.04em 0.06em 0.2em; color: var(--text); font-size: min(9.5vw, 17vh); font-weight: 500; line-height: 0.9; letter-spacing: -0.055em; text-decoration: none; transition: color 0.3s; }
+.together-name span { display: block; }
+.together-name:is(:hover, :focus-visible) { color: var(--gold); }
+.together-staffing { place-self: start; }
+.together-training { place-self: start end; }
+.together-services { place-self: end center; }
+
+@media (prefers-color-scheme: dark) { :root { --rose: #d3a5a8; } }
 
 /* ---------- Phones and tablets ---------- */
 @media (max-width: 800px), (max-aspect-ratio: 1) {
@@ -62,6 +124,25 @@
     .line-2 { text-align: right; }
     .line-2 { position: absolute; right: var(--edge); bottom: 12vh; left: var(--edge); }
     .opening-note { bottom: 3.5vh; max-width: none; right: var(--edge); font-size: 1.125rem; }
-    .division a { grid-template-columns: 1fr; gap: 12px; padding-block: 36px; }
-    .division-name { font-size: 23vw; }
+
+    .department { grid-template: 1fr auto auto / minmax(0, 1fr); gap: 2.5vh; padding-bottom: 3vh; }
+    .department .department-name { grid-area: 2 / 1; margin-left: -0.04em; font-size: min(calc((100vw - 2 * var(--edge)) / (var(--chars) * 0.42)), 20vh); }
+    .department .department-about { grid-area: 3 / 1; gap: 1.8vh; padding: 0; }
+    .department .department-name { margin-bottom: 0; }
+    .department .department-hand { top: calc(var(--header-height) + 1vh); bottom: auto; width: min(125vw, 60vh); }
+    .department-staffing .department-hand { left: -4vw; }
+    .department-training .department-hand { right: -4vw; }
+    .department-services .department-hand { left: -8vw; }
+    .department-items { display: flex; flex-wrap: wrap; gap: 0 18px; font-size: 1.0625rem; }
+    /* Small screens show the first ten. The button opens the full list. */
+    .department-items li:nth-child(n + 11) { display: none; }
+    .department .department-count { top: auto; right: var(--edge); bottom: 3vh; left: auto; }
+    .together-mark { width: min(92vw, 80vh); }
+    .together-name { font-size: min(17vw, 12vh); }
+    .together-training { align-self: start; margin-top: 1em; }
+    .together-services { margin-bottom: 4vh; }
+}
+@media (min-width: 601px) and (max-aspect-ratio: 1) {
+    .department-tagline { font-size: 2.25rem; }
+    .department-items { gap: 0 28px; font-size: 1.5rem; }
 }
