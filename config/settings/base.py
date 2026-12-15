@@ -44,6 +44,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.accounts.devices.OneDeviceMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -87,7 +88,26 @@ AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
-DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Dzaaai <noreply@localhost>")
+
+# Real emails. They start to work when .env has the email address and password.
+EMAIL_USER = config("EMAIL_USER", default="")
+EMAIL_PASSWORD = config("EMAIL_PASSWORD", default="").replace(" ", "")
+DEFAULT_FROM_EMAIL = config(
+    "DEFAULT_FROM_EMAIL", default=f"Dzaaai <{EMAIL_USER or 'noreply@localhost'}>"
+)
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": config("EMAIL_SERVER", default="smtp.gmail.com"),
+            "port": 587,
+            "username": EMAIL_USER,
+            "password": EMAIL_PASSWORD,
+            "use_tls": True,
+            "timeout": 15,
+        },
+    },
+}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

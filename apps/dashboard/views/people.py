@@ -3,8 +3,9 @@ from django.contrib.auth import update_session_auth_hash
 from django.db.models import Count
 
 from apps.accounts.models import ClientProfile, StudentProfile, TrainerProfile, User
-from apps.core.display import badge, day, show_badge, show_day, table
+from apps.core.display import badge, day, show_badge, show_day, show_time, table
 from apps.core.utils import rupees
+from apps.training.display import show_strikes
 
 from ..display import add_link, page_url
 from ..forms import AdminUserForm, ClientForm, StudentForm, TrainerForm
@@ -53,9 +54,26 @@ class StudentSection(PersonSection):
         ("Qualification", "qualification"),
         ("Joined", day("created_at")),
         ("Can log in", can_log_in),
+        ("Recording tries", show_strikes),
     ]
     search_fields = [*USER_SEARCH, "skills", "city"]
+    filters = ["videos_locked"]
     edit_form = StudentForm
+    actions = {
+        "open_videos": {
+            "label": "Open videos",
+            "show": lambda student: student.videos_locked,
+            "change": {"videos_locked": False, "video_strikes": 0},
+            "done": "can watch the class videos again.",
+        },
+    }
+
+    def get_summary(self, student):
+        promise = student.video_promise_at
+        return [
+            ("Promised not to share videos", show_time(promise) if promise else "Not yet"),
+            ("Recording tries", show_strikes(student)),
+        ]
 
     def get_related(self, student):
         enrollments = student.enrollments.select_related("batch__course").with_money()

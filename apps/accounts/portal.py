@@ -34,6 +34,7 @@ MENUS = {
         ("Company profile", "list", "accounts:client_profile"),
     ],
     User.Role.TRAINER: [
+        ("Home", "home", "training:trainer_home"),
         ("My batches", "training", "training:trainer_batches"),
         ("My profile", "user", "accounts:trainer_profile"),
     ],

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import (
@@ -6,6 +8,7 @@ from django.core.validators import (
     MinValueValidator,
 )
 from django.db import models
+from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
 from apps.core.storage import private_storage
@@ -43,6 +46,9 @@ class User(AbstractUser):
     )
     phone = models.CharField(max_length=16, blank=True, validators=[phone_validator])
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.STUDENT)
+
+    # A student can use one device at a time. See devices.py.
+    device_key = models.CharField(max_length=32, blank=True, editable=False)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -122,11 +128,45 @@ class StudentProfile(TimeStampedModel):
     linkedin_url = models.URLField(blank=True)
     is_open_to_work = models.BooleanField(default=True)
 
+    # Recording tries on class videos. After MAX_STRIKES, all videos lock until
+    # admin opens them again.
+    MAX_STRIKES = 3
+    video_strikes = models.PositiveSmallIntegerField(default=0, editable=False)
+    last_strike_at = models.DateTimeField(null=True, blank=True, editable=False)
+    videos_locked = models.BooleanField(
+        "videos",
+        default=False,
+        choices=[(False, "Videos open"), (True, "Videos locked")],
+        editable=False,
+    )
+    # When the student promised not to record or share the class videos.
+    video_promise_at = models.DateTimeField(null=True, blank=True, editable=False)
+
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
         return self.user.get_full_name() or self.user.email
+
+    @property
+    def can_play_videos(self):
+        return bool(self.video_promise_at) and not self.videos_locked
+
+    def add_strike(self):
+        """The student pressed a recording key. Call this inside a transaction."""
+        me = type(self).objects.select_for_update().get(pk=self.pk)
+        now = timezone.now()
+        is_repeat = me.last_strike_at and now - me.last_strike_at < timedelta(seconds=3)
+        if not me.videos_locked and not is_repeat:  # one press can send two messages
+            me.video_strikes += 1
+            me.last_strike_at = now
+            me.videos_locked = me.video_strikes >= self.MAX_STRIKES
+            me.save(
+                update_fields=[
+                    "video_strikes", "last_strike_at", "videos_locked", "updated_at"
+                ]
+            )
+        return me
 
 
 class ClientProfile(TimeStampedModel):

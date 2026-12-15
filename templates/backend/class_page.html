@@ -3,14 +3,46 @@
 
 {% block media %}
 <section class="class-video" aria-label="Class video">
-    {% if class_session.video_file %}
-        <video controls playsinline preload="metadata" controlslist="nodownload" src="{{ class_session.video_file.url }}"
-            {% if can_track %}id="class-video" data-parts="{{ parts }}" data-url="{% url 'training:student_progress' class_session.pk %}"{% endif %}></video>
+    {% if class_session.video_file and is_locked %}
+        <p class="notice">Your class videos are locked, because a recording key was pressed {{ max_strikes }} times. Please contact our team to open them again.</p>
+    {% elif needs_promise %}
+        <form method="post" class="panel promise" action="{% url 'training:student_promise' class_session.pk %}">
+            {% csrf_token %}
+            <h2>Before you watch</h2>
+            <p>Our class videos are only for our students. Your name and phone number show on the video sometimes.</p>
+            <label><input type="checkbox" name="promise" value="yes" required> <span>I will not record or share these videos. If I do, I can lose my course.</span></label>
+            <button type="submit" class="button">Watch the video</button>
+        </form>
+    {% elif class_session.video_file %}
+        {% if can_track %}
+            <div class="player" id="player" data-mark="{{ mark }}" data-strike="{% url 'training:student_strike' class_session.pk %}">
+                <video id="class-video" playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback" src="{{ class_session.video_file.url }}"
+                    data-parts="{{ parts }}" data-url="{% url 'training:student_progress' class_session.pk %}"></video>
+                <div class="player-cover" id="player-cover" role="alert" hidden>
+                    <p id="player-reason"></p>
+                    <button type="button" class="button" id="player-resume">Continue the video</button>
+                </div>
+                <div class="player-bar">
+                    <button type="button" id="player-play">Play</button>
+                    <input type="range" id="player-seek" min="0" max="0" value="0" step="1" aria-label="Place in the video">
+                    <span id="player-time"></span>
+                    <select id="player-speed" aria-label="Speed">
+                        <option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
+                    </select>
+                    <button type="button" id="player-sound">Sound off</button>
+                    <button type="button" id="player-full">Full screen</button>
+                </div>
+            </div>
+            <p class="player-rule">This video is only for you. Your name and phone number show on it sometimes. Do not record or share it. If you press a recording or screenshot key {{ max_strikes }} times, all your videos lock.</p>
+        {% else %}
+            <video controls playsinline preload="metadata" controlslist="nodownload" src="{{ class_session.video_file.url }}"></video>
+        {% endif %}
         {% if can_track %}
             <p id="video-progress" role="status">{% if record.watched_at %}You watched this video.{% else %}You watched {{ record.percent|default:0 }}% of this video.{% endif %}</p>
             {{ seen_parts|json_script:"seen-parts" }}
             <form hidden id="video-form">{% csrf_token %}</form>
             <script src="{% static 'backend/js/video.js' %}"></script>
+            <script src="{% static 'backend/js/protect.js' %}"></script>
         {% endif %}
     {% elif class_session.video_link %}
         <a class="button" href="{{ class_session.video_link }}" target="_blank" rel="noopener noreferrer">Open the video</a>

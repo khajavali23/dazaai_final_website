@@ -431,7 +431,8 @@ class ClassSession(TimeStampedModel):
     )
     video_link = models.URLField(
         blank=True,
-        help_text="For a big video on YouTube or Google Drive. Use this or a file.",
+        help_text="For a video on YouTube or Google Drive. Use this or a file. "
+        "We cannot protect a link: students can copy and share it.",
     )
     notes_file = models.FileField(
         "Class notes",

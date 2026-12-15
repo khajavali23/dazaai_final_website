@@ -39,7 +39,7 @@ HOMES = {
     User.Role.ADMIN: "dashboard:home",
     User.Role.STUDENT: "accounts:student_home",
     User.Role.CLIENT: "accounts:client_home",
-    User.Role.TRAINER: "training:trainer_batches",
+    User.Role.TRAINER: "training:trainer_home",
 }
 
 
@@ -373,6 +373,13 @@ class PrivateFileView(LoginRequiredMixin, View):
         if not file or not file.storage.exists(file.name):
             raise Http404
         if name.startswith("class_videos/"):
+            # Browsers say what the file is for. A student can only play it in our
+            # player, not open the link alone and save it.
+            place = request.headers.get("Sec-Fetch-Dest", "video")
+            if request.user.is_student and (
+                place != "video" or not request.user.student_profile.can_play_videos
+            ):
+                raise Http404
             return send_video(request, file)
         return send_download(file, f"{label}{Path(name).suffix}")
 

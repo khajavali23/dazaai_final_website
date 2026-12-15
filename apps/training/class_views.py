@@ -96,6 +96,11 @@ class StudentClassesView(StudentClassMixin, PortalPage):
 class StudentClassView(StudentClassMixin, PortalPage):
     template_name = "backend/class_page.html"
 
+    def get_mark(self):
+        """This text moves over the video. It shows who leaked a copy."""
+        user = self.request.user
+        return " ".join(filter(None, [str(self.student), user.phone or user.email]))
+
     def get_page(self):
         item = self.item
         record = my_records(self.student).get(item.pk)
@@ -108,6 +113,10 @@ class StudentClassView(StudentClassMixin, PortalPage):
             "parts": ClassRecord.PARTS,
             "seen_parts": record.watched_parts if record else [],
             "can_track": True,
+            "mark": self.get_mark(),
+            "needs_promise": item.has_video and not self.student.video_promise_at,
+            "is_locked": self.student.videos_locked,
+            "max_strikes": self.student.MAX_STRIKES,
             "summary": [("Attendance", show_attendance(record)), *class_facts(item)],
         }
 
@@ -131,6 +140,38 @@ class StudentProgressView(StudentClassMixin, View):
         return JsonResponse(
             {"percent": record.percent, "watched": bool(record.watched_at)}
         )
+
+
+class StudentPromiseView(StudentClassMixin, PortalAction):
+    """The student promises one time, before the first class video."""
+
+    @property
+    def next_url(self):
+        return reverse("training:student_class", args=[self.kwargs["pk"]])
+
+    def run(self):
+        if not self.item.has_video:
+            raise Http404
+        if self.request.POST.get("promise") != "yes":
+            raise ValidationError("Please tick the box first.")
+        if not self.student.video_promise_at:
+            self.student.video_promise_at = timezone.now()
+            self.student.save(update_fields=["video_promise_at", "updated_at"])
+        return "Thank you. You can watch your class videos now."
+
+
+class StudentStrikeView(StudentClassMixin, View):
+    """The video player calls this when the student presses a recording key."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        if not self.item.video_file:
+            raise Http404
+        with transaction.atomic():
+            student = self.student.add_strike()
+        left = student.MAX_STRIKES - student.video_strikes
+        return JsonResponse({"locked": student.videos_locked, "left": max(left, 0)})
 
 
 class StudentWatchedView(StudentClassMixin, PortalAction):

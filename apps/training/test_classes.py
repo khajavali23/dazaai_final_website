@@ -24,6 +24,8 @@ class ClassCase(PortalCase):
             patch.start()
             self.addCleanup(patch.stop)
         Batch.objects.update(capacity=5)
+        self.student.video_promise_at = timezone.now()
+        self.student.save()
         self.item = Enrollment.objects.create(
             student=self.student, batch=self.batch, status="active"
         )
@@ -239,3 +241,160 @@ class VideoFileTests(ClassCase):
                 self.assertEqual(int(page["Content-Length"]), len(piece))
         self.assertEqual(self.get("bytes=2560-").status_code, 416)
         self.assertEqual(self.get("bytes=9-3").status_code, 416)
+
+    def test_student_cannot_save_the_video_from_its_link(self):
+        url = self.lesson.video_file.url
+        for person, place, code in [
+            (self.student, "video", 200), (self.student, "document", 404),
+            (self.student, "empty", 404), (self.trainer, "document", 200),
+        ]:
+            with self.subTest(person=str(person), place=place):
+                self.login(person)
+                page = self.client.get(url, headers={"Sec-Fetch-Dest": place})
+                self.assertEqual(page.status_code, code)
+        self.assertIn("no-store", page["Cache-Control"])
+
+    def test_student_name_is_on_the_video(self):
+        url = reverse("training:student_class", args=[self.lesson.pk])
+        user = self.student.user
+        user.first_name, user.phone = "Sita", "9876543210"
+        user.save()
+        self.login(self.student)
+        page = self.client.get(url)
+        self.assertContains(page, "9876543210\"")
+        self.assertContains(page, "backend/js/protect.js")
+        self.assertNotContains(page, "<video controls")
+
+
+class StrikeTests(ClassCase):
+    def strike(self):
+        # Two presses inside 3 seconds are one press, so move the old one back.
+        type(self.student).objects.filter(pk=self.student.pk).update(
+            last_strike_at=timezone.now() - timedelta(minutes=1)
+        )
+        url = reverse("training:student_strike", args=[self.lesson.pk])
+        return self.client.post(url)
+
+    def test_three_tries_lock_the_videos_until_admin_opens_them(self):
+        page = reverse("training:student_class", args=[self.lesson.pk])
+        video = self.lesson.video_file.url
+        self.login(self.student)
+        self.assertEqual(self.strike().json(), {"locked": False, "left": 2})
+        self.assertEqual(self.strike().json(), {"locked": False, "left": 1})
+        self.assertEqual(self.client.get(video).status_code, 200)
+        self.assertEqual(self.strike().json(), {"locked": True, "left": 0})
+        self.assertEqual(self.client.get(video).status_code, 404)
+        self.assertContains(self.client.get(page), "videos are locked")
+        self.assertNotContains(self.client.get(page), "class-video\" playsinline")
+
+        self.login(self.trainer)
+        lesson = reverse("training:trainer_class", args=[self.lesson.pk])
+        self.assertContains(self.client.get(lesson), "3, videos locked")
+
+        self.login(self.boss)
+        self.assertContains(self.client.get("/dashboard/"), "Students with locked videos")
+        students = reverse("dashboard:student_list") + "?videos_locked=True"
+        self.assertContains(self.client.get(students), "Open videos")
+        self.client.post(
+            reverse("dashboard:student_action", args=[self.student.pk, "open_videos"])
+        )
+        self.login(self.student)
+        self.assertEqual(self.client.get(video).status_code, 200)
+        self.assertEqual(self.strike().json(), {"locked": False, "left": 2})
+
+    def test_one_press_is_one_try_and_strangers_cannot_send_it(self):
+        url = reverse("training:student_strike", args=[self.lesson.pk])
+        self.login(self.student)
+        self.client.post(url)
+        self.assertEqual(self.client.post(url).json()["left"], 2)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.login(self.other_student)
+        self.assertEqual(self.client.post(url).status_code, 404)
+
+
+class PromiseTests(ClassCase):
+    def test_student_promises_before_the_first_video(self):
+        type(self.student).objects.update(video_promise_at=None)
+        page = reverse("training:student_class", args=[self.lesson.pk])
+        promise = reverse("training:student_promise", args=[self.lesson.pk])
+        video = self.lesson.video_file.url
+        self.login(self.student)
+        self.assertContains(self.client.get(page), "I will not record or share")
+        self.assertNotContains(self.client.get(page), video)
+        self.assertEqual(self.client.get(video).status_code, 404)
+        self.assertContains(self.client.post(promise, follow=True), "tick the box")
+        self.assertEqual(self.client.get(video).status_code, 404)
+        self.client.post(promise, {"promise": "yes"})
+        self.assertContains(self.client.get(page), video)
+        self.assertEqual(self.client.get(video).status_code, 200)
+        self.login(self.boss)
+        edit = reverse("dashboard:student_edit", args=[self.student.pk])
+        self.assertContains(self.client.get(edit), "Promised not to share videos")
+        self.assertNotContains(self.client.get(edit), "Not yet")
+
+
+class OneDeviceTests(ClassCase):
+    def test_new_login_closes_the_old_one_only_for_students(self):
+        for person, code in [(self.student, 302), (self.trainer, 200)]:
+            with self.subTest(person=str(person)):
+                first, second = self.client_class(), self.client_class()
+                first.force_login(person.user)
+                self.assertEqual(first.get("/password/change/").status_code, 200)
+                second.force_login(person.user)
+                self.assertEqual(second.get("/password/change/").status_code, 200)
+                self.assertEqual(first.get("/password/change/").status_code, code)
+        first.logout()
+
+    def test_old_device_sees_why(self):
+        old = self.client_class()
+        old.force_login(self.student.user)
+        self.login(self.student)
+        self.assertContains(old.get("/student/", follow=True), "another device")
+        self.assertEqual(self.client.get("/student/").status_code, 200)
+
+    def test_new_password_keeps_this_device(self):
+        user = self.student.user
+        user.set_password("Plum-Gold-2026")
+        user.save()
+        self.login(self.student)
+        self.client.post("/password/change/", {
+            "old_password": "Plum-Gold-2026",
+            "new_password1": "New-Gold-2027", "new_password2": "New-Gold-2027",
+        })
+        self.assertEqual(self.client.get("/student/").status_code, 200)
+
+
+class TrainerHomeTests(ClassCase):
+    def numbers(self):
+        page = self.client.get(reverse("training:trainer_home"))
+        self.assertEqual(page.status_code, 200)
+        return [value for label, value in page.context["summary"]], page
+
+    def test_work_list_follows_the_database(self):
+        self.login(self.trainer)
+        # batches, students, no video, no attendance, need help
+        self.assertEqual(self.numbers()[0], [1, 1, 0, 1, 0])
+        second = ClassSession.objects.create(
+            batch=self.batch, title="No video class", topics="x"
+        )
+        numbers, page = self.numbers()
+        self.assertEqual(numbers, [1, 1, 1, 2, 0])
+        self.assertContains(page, "No video class")
+        for lesson in (self.lesson, second):
+            ClassRecord.objects.create(
+                class_session=lesson, enrollment=self.item, attendance="absent"
+            )
+        numbers, page = self.numbers()
+        self.assertEqual(numbers, [1, 1, 1, 0, 1])
+        help_row = page.context["related"][2]["rows"][0][1]
+        self.assertEqual((help_row[0], help_row[3]), (self.student, 2))
+        ClassRecord.objects.update(watched_at=timezone.now())
+        self.assertEqual(self.numbers()[0], [1, 1, 1, 0, 0])
+        Batch.objects.update(status="completed")
+        self.assertEqual(self.numbers()[0], [0, 0, 0, 0, 0])
+
+    def test_other_trainer_sees_nothing(self):
+        self.login(self.other_trainer)
+        numbers, page = self.numbers()
+        self.assertEqual(numbers, [0, 0, 0, 0, 0])
+        self.assertNotContains(page, "Loops")

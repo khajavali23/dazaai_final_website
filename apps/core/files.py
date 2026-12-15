@@ -38,7 +38,7 @@ def send_video(request, file):
     )
     response["Accept-Ranges"] = "bytes"
     response["Content-Length"] = end - start + 1
-    response["Cache-Control"] = "private, max-age=3600"
+    response["Cache-Control"] = "private, no-store"  # no copy stays on the computer
     if status == 206:
         response["Content-Range"] = f"bytes {start}-{end}/{size}"
     return response

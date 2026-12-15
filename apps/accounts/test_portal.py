@@ -78,7 +78,7 @@ class LoginTests(TestCase):
             "admin": "dashboard:home",
             "student": "accounts:student_home",
             "client": "accounts:client_home",
-            "trainer": "training:trainer_batches",
+            "trainer": "training:trainer_home",
         }
         for role, home in homes.items():
             with self.subTest(role=role):

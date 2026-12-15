@@ -1,9 +1,10 @@
 """Settings for your own computer."""
 from .base import *  # noqa: F401,F403
 
-# Print emails in the terminal instead of sending them.
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+# Without an email password in .env, print emails in the terminal.
+if not (EMAIL_USER and EMAIL_PASSWORD):  # noqa: F405
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }

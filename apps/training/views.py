@@ -1,5 +1,6 @@
 """Course pages for students, and batch pages for trainers."""
 from django.core.exceptions import ValidationError
+from django.db.models import Count, Max
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse, reverse_lazy
@@ -12,7 +13,7 @@ from apps.payments import online
 from apps.payments.display import payments_table
 
 from .display import classes_table, my_records
-from .models import Batch, Enrollment
+from .models import Batch, ClassRecord, ClassSession, Enrollment
 
 
 def batch_time(batch):
@@ -216,6 +217,120 @@ class StudentEnrollmentView(StudentMixin, PortalPage):
 # ---------- Trainer ----------
 
 
+class TrainerHomeView(TrainerMixin, PortalPage):
+    """What the trainer must do now. Only batches that are not finished."""
+
+    menu = "training:trainer_home"
+    SHOW = 10  # rows in one table
+
+    def get_page(self):
+        batches = (
+            self.trainer.batches.filter(
+                status__in=[Batch.Status.UPCOMING, Batch.Status.ONGOING]
+            )
+            .select_related("course")
+            .with_seats()
+        )
+        confirmed = Enrollment.objects.filter(
+            batch__in=batches.values("pk"), status=Enrollment.Status.ACTIVE
+        )
+        classes = ClassSession.objects.filter(
+            batch__in=batches.values("pk")
+        ).select_related("batch__course")
+        no_video = classes.filter(video_file="", video_link="")
+        # A class without students has nobody to mark.
+        marked = ClassRecord.objects.exclude(attendance="").values("class_session")
+        not_marked = classes.filter(batch__in=confirmed.values("batch")).exclude(
+            pk__in=marked
+        )
+        need_help = (
+            confirmed.filter(
+                class_records__attendance=ClassRecord.Attendance.ABSENT,
+                class_records__watched_at__isnull=True,
+            )
+            .annotate(
+                missed=Count("class_records"),
+                last_missed=Max("class_records__class_session__class_date"),
+            )
+            .select_related("student__user", "batch__course")
+            .order_by("-missed", "-last_missed", "pk")
+        )
+        page = {
+            "title": f"Hello, {self.request.user.first_name or 'trainer'}",
+            "summary": [
+                ("Batches now", len(batches)),
+                ("Confirmed students", confirmed.values("student").distinct().count()),
+                ("Classes without a video", no_video.count()),
+                ("Classes without attendance", not_marked.count()),
+                ("Students who need help", need_help.count()),
+            ],
+            "related": [
+                table(
+                    "Mark attendance",
+                    ["Class", "Batch", "Date"],
+                    self.class_rows("training:trainer_attendance", not_marked),
+                    empty="Very good. Attendance is marked for every class.",
+                ),
+                table(
+                    "Add the video",
+                    ["Class", "Batch", "Date"],
+                    self.class_rows("training:trainer_class_edit", no_video),
+                    empty="Very good. Every class has a video.",
+                ),
+                table(
+                    "Students who need help",
+                    ["Student", "Phone", "Batch", "Missed and not watched", "Last missed"],
+                    [
+                        (
+                            reverse("training:trainer_batch", args=[item.batch_id]),
+                            [
+                                item.student,
+                                item.student.user.phone or "-",
+                                item.batch,
+                                item.missed,
+                                show_day(item.last_missed),
+                            ],
+                        )
+                        for item in need_help[: self.SHOW]
+                    ],
+                    empty="Very good. Nobody missed a class without watching the video.",
+                ),
+                batches_table("My batches now", batches),
+            ],
+        }
+        return page
+
+    def class_rows(self, url_name, classes):
+        return [
+            (
+                reverse(url_name, args=[item.pk]),
+                [item.title, item.batch, show_day(item.class_date)],
+            )
+            for item in classes[: self.SHOW]
+        ]
+
+
+def batches_table(title, batches):
+    return table(
+        title,
+        ["Batch", "Starts", "Time", "Students", "Status"],
+        [
+            (
+                reverse("training:trainer_batch", args=[batch.pk]),
+                [
+                    batch,
+                    show_day(batch.start_date),
+                    batch_time(batch),
+                    batch.seats_taken,
+                    show_badge(batch),
+                ],
+            )
+            for batch in batches
+        ],
+        empty="Our team has not given you a batch yet.",
+    )
+
+
 class TrainerBatchesView(TrainerMixin, PortalPage):
     menu = "training:trainer_batches"
 
@@ -223,26 +338,7 @@ class TrainerBatchesView(TrainerMixin, PortalPage):
         batches = self.trainer.batches.select_related("course").with_seats()
         return {
             "title": "My batches",
-            "related": [
-                table(
-                    "Batches",
-                    ["Batch", "Starts", "Time", "Students", "Status"],
-                    [
-                        (
-                            reverse("training:trainer_batch", args=[batch.pk]),
-                            [
-                                batch,
-                                show_day(batch.start_date),
-                                batch_time(batch),
-                                batch.seats_taken,
-                                show_badge(batch),
-                            ],
-                        )
-                        for batch in batches
-                    ],
-                    empty="Our team has not given you a batch yet.",
-                )
-            ],
+            "related": [batches_table("Batches", batches)],
         }
 
 

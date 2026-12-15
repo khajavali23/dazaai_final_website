@@ -29,6 +29,13 @@ def show_video(class_session, record):
     return label("not_watched", "Not watched")
 
 
+def show_strikes(student):
+    """How many times the student pressed a recording key."""
+    if student.videos_locked:
+        return label("absent", f"{student.video_strikes}, videos locked")
+    return student.video_strikes
+
+
 def classes_table(classes, records, show_batch=False):
     """For a student. records: {class id: ClassRecord}."""
     headings = ["Class", "Date", "Attendance", "Video"]
@@ -75,12 +82,13 @@ def class_students_table(class_session, get_url=None):
                     show_video(class_session, record),
                     how,
                     show_time(seen_on),
+                    show_strikes(item.student),
                 ],
             )
         )
     return table(
         "Who came and who watched",
-        ["Student", "Attendance", "Video", "How much", "Date"],
+        ["Student", "Attendance", "Video", "How much", "Date", "Recording tries"],
         rows,
         empty="No active students in this batch yet.",
     )

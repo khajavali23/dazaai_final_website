@@ -42,6 +42,16 @@ urlpatterns = [
         name="student_progress",
     ),
     path(
+        "student/classes/<int:pk>/promise/",
+        class_views.StudentPromiseView.as_view(),
+        name="student_promise",
+    ),
+    path(
+        "student/classes/<int:pk>/strike/",
+        class_views.StudentStrikeView.as_view(),
+        name="student_strike",
+    ),
+    path(
         "student/classes/<int:pk>/watched/",
         class_views.StudentWatchedView.as_view(),
         name="student_watched",
@@ -66,7 +76,10 @@ urlpatterns = [
         class_views.TrainerAttendanceView.as_view(),
         name="trainer_attendance",
     ),
-    path("trainer/", views.TrainerBatchesView.as_view(), name="trainer_batches"),
+    path("trainer/", views.TrainerHomeView.as_view(), name="trainer_home"),
+    path(
+        "trainer/batches/", views.TrainerBatchesView.as_view(), name="trainer_batches"
+    ),
     path(
         "trainer/batches/<int:pk>/",
         views.TrainerBatchView.as_view(),

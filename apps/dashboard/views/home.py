@@ -131,6 +131,12 @@ class HomeView(DashboardMixin, TemplateView):
         """New things that wait for admin."""
         tasks = [
             (
+                "Students with locked videos",
+                StudentProfile.objects.filter(videos_locked=True),
+                "dashboard:student_list",
+                "videos_locked=True",
+            ),
+            (
                 "Companies to approve",
                 ClientProfile.objects.filter(
                     approval_status=ClientProfile.ApprovalStatus.PENDING
