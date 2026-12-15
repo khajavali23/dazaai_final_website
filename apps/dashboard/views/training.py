@@ -352,6 +352,7 @@ class TrainingServiceSection(ContentSection):
         "name",
         "short_description",
         "description",
+        "image",
         "icon",
         "display_order",
         "is_active",

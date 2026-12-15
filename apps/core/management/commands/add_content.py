@@ -134,6 +134,9 @@ HEROES = [
     (Division.STAFFING, "Find the right people for your company", "From one person to bulk hiring."),
     (Division.TRAINING, "Learn a skill and start your career", "Online and classroom courses with placement help."),
     (Division.SERVICES, "Websites, apps and videos for your business", "Tell us your idea and get a quote."),
+    (Division.JOBS, "Open the door to your next job", "Make your profile once. Then apply to every job."),
+    (Division.ABOUT, "We help people and companies grow", "The next chapter is yours"),
+    (Division.CONTACT, "Let's talk", "Write us a letter"),
 ]
 
 

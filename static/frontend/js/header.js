@@ -3,6 +3,7 @@
     const { canAnimate } = window.site;
     const header = document.getElementById("site-header");
     const main = document.getElementById("content");
+    const footer = document.getElementById("site-footer");
     const hasMouse = matchMedia("(hover: hover) and (pointer: fine)");
 
     // ---------- Dropdowns: the big menus and the user menu ----------
@@ -104,6 +105,7 @@
         isMobileOpen = isOpen;
         hamburger.setAttribute("aria-expanded", String(isOpen));
         main.inert = isOpen;
+        footer.inert = isOpen;
         document.body.style.overflow = isOpen ? "hidden" : "";
         if (isOpen) window.site.lenis?.stop();
         else window.site.lenis?.start();

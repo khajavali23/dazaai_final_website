@@ -3,6 +3,7 @@ Adds sample students, companies, batches and payments, to see how it all works.
 
 Add:    python manage.py sample_data
 Remove: python manage.py sample_data --remove
+Jobs:   python manage.py sample_data --jobs    (only more sample jobs)
 
 Only for your own computer. Every sample person has an email that ends with
 @sample.example, and nobody can log in with it.
@@ -31,6 +32,32 @@ from apps.training.models import (
 )
 
 SAMPLE = "@sample.example"
+# title, about, skills, place, type, work mode, experience, salary, industry
+JOBS = [
+    ("Java Developer", "Build the programs that run a bank.", "Java, Spring Boot, SQL",
+     "Bengaluru", "permanent", "hybrid", (1, 3), (450000, 800000), "Banking"),
+    ("Digital Marketing Executive", "Plan and run ads for our online store.",
+     "SEO, Google Ads, Canva", "Hyderabad", "permanent", "office", (0, 2),
+     (240000, 400000), "Retail"),
+    ("Software Tester", "Test our app and report the problems you find.",
+     "Manual Testing, Selenium, SQL", "Chennai", "contract", "hybrid", (1, 4),
+     (350000, 600000), "IT"),
+    ("Data Analyst Intern", "Learn to turn numbers into simple reports.",
+     "Excel, SQL, Power BI", "Hyderabad", "internship", "remote", (0, 1),
+     (120000, 180000), "IT"),
+    ("Store Manager", "Lead a team of 12 people in our new store.",
+     "Team work, Billing, English", "Vijayawada", "permanent", "office", (3, 6),
+     (360000, 540000), "Retail"),
+    ("UI/UX Designer", "Design screens that people understand at once.",
+     "Figma, Wireframes, Research", "Pune", "contract_to_hire", "remote", (2, 5),
+     (600000, 900000), "IT"),
+    ("Front Office Assistant", "Welcome patients and plan their visits.",
+     "English, Telugu, MS Office", "Hyderabad", "temporary", "office", (0, 2),
+     (180000, 260000), "Healthcare"),
+    ("DevOps Engineer", "Keep our systems fast, safe and always on.",
+     "AWS, Docker, Linux", "Bengaluru", "permanent", "remote", (3, 7),
+     (900000, 1600000), "Telecom"),
+]
 PHONE = "0000000000"
 
 
@@ -39,6 +66,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--remove", action="store_true", help="Delete sample data")
+        parser.add_argument("--jobs", action="store_true", help="Add sample jobs only")
 
     def handle(self, *args, **options):
         if not settings.DEBUG:
@@ -47,6 +75,9 @@ class Command(BaseCommand):
             with transaction.atomic():
                 if options["remove"]:
                     self.remove()
+                elif options["jobs"]:
+                    self.add_jobs()
+                    self.stdout.write(self.style.SUCCESS("Done. Sample jobs are added."))
                 else:
                     self.add()
         except ProtectedError:
@@ -281,6 +312,35 @@ class Command(BaseCommand):
             joining_date=self.today,
             status="joined",
         )
+
+        self.add_jobs()
+
+    def add_jobs(self):
+        """More open jobs, so the Jobs page has many doors. Safe to run again."""
+        client = ClientProfile.objects.filter(
+            user__email__endswith=SAMPLE, approval_status="approved"
+        ).first()
+        if not client:
+            raise CommandError("Run this first: python manage.py sample_data")
+        for title, about, skills, place, kind, mode, years, pay, industry in JOBS:
+            JobOpening.objects.get_or_create(
+                client=client,
+                title=title,
+                defaults={
+                    "description": about,
+                    "skills_required": skills,
+                    "location": place,
+                    "job_type": kind,
+                    "work_mode": mode,
+                    "min_experience": years[0],
+                    "max_experience": years[1],
+                    "min_salary": pay[0],
+                    "max_salary": pay[1],
+                    "industry": Industry.objects.filter(name=industry).first(),
+                    "last_date": timezone.localdate() + timedelta(days=45),
+                    "status": "open",
+                },
+            )
 
     def add_services(self):
         service = DigitalService.objects.first()

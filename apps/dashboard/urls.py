@@ -37,6 +37,7 @@ SECTIONS = [
     ("payments", payments.PaymentSection),
     # Website
     ("enquiries", website.EnquirySection),
+    ("newsletter", website.SubscriberSection),
     ("top-menu", website.MenuItemSection),
     ("banners", website.HeroContentSection),
     ("numbers", website.StatSection),

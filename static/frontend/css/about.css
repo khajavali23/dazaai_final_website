@@ -1,0 +1,59 @@
+/* About page: the Story Book. */
+
+.story-stage { position: relative; color: var(--text); transition: color 0.4s; }
+.page :is(h1, h2) { font-weight: 500; letter-spacing: -0.05em; line-height: 0.93; text-wrap: balance; }
+.page-text { display: grid; justify-items: start; gap: 3vh; }
+.page-title h1 { max-width: 9ch; font-size: clamp(3.25rem, min(7.4vw, 14.5vh), 10rem); }
+.page-step h2 { font-size: clamp(4rem, min(10vw, 20vh), 13rem); }
+.page-step p { max-width: 20ch; font-size: clamp(1.375rem, min(2.2vw, 4vh), 2.25rem); line-height: 1.2; text-wrap: balance; }
+.page-why h2 { max-width: 13ch; font-size: clamp(2.25rem, min(4vw, 7.6vh), 5rem); line-height: 0.98; }
+.reasons, .team, .numbers { display: grid; gap: 2.4vh; }
+.reasons h3 { font-size: clamp(1.375rem, min(1.9vw, 3.6vh), 2rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.reasons p, .team p { max-width: 30ch; font-size: clamp(1.0625rem, min(1.35vw, 2.6vh), 1.375rem); line-height: 1.35; }
+.team { gap: 3.4vh; }
+.team a { display: inline-block; font-size: clamp(2.5rem, min(5vw, 9.6vh), 6.5rem); font-weight: 500; letter-spacing: -0.05em; line-height: 1; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 0.12em; transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.team a:hover { translate: 14px 0; }
+.team p { margin-top: 0.5em; }
+.numbers li { font-size: clamp(1.25rem, 1.8vw, 1.75rem); }
+.numbers strong { display: block; font-size: clamp(3rem, min(6vw, 11vh), 8rem); font-weight: 500; letter-spacing: -0.05em; line-height: 0.95; }
+.page-end .page-text { justify-items: center; gap: 5vh; text-align: center; }
+.page-end h2 { max-width: 10ch; font-size: clamp(3.25rem, min(9vw, 17vh), 12rem); }
+.end-button { min-height: 72px; padding-inline: 44px; font-size: 1.625rem; }
+
+/* ---------- Without animation: normal sections with a finished picture ---------- */
+html:not(.can-read) .book { display: none; }
+html:not(.can-read) .page { display: grid; gap: 40px; align-items: center; min-height: 60vh; padding: 9vh var(--edge); }
+html:not(.can-read) .page-title { padding-top: calc(var(--header-height) + 9vh); }
+html:not(.can-read) .page:has(.still) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.still { display: block; justify-self: center; width: 100%; max-width: 900px; border-radius: 6px; }
+
+/* ---------- With animation ---------- */
+.can-read .site-header::before { opacity: 1; }
+.can-read .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: clip; background: #7a3350; }
+.can-read .story-stage.is-light { color: var(--plum-ink); }
+.can-read .story-stage.is-light :focus-visible { outline-color: var(--plum-ink); }
+.book { position: absolute; inset: 0; width: 100%; height: 100%; }
+.can-read .page { position: absolute; inset: 0; pointer-events: none; }
+.can-read .page-text { position: absolute; top: calc(var(--header-height) * 0.6); bottom: 0; left: var(--edge); width: 36vw; align-content: center; opacity: 0; }
+.can-read .page-title .page-text { opacity: 1; }
+.can-read .page.is-here :is(a, .magnetic) { pointer-events: auto; }
+.can-read .page-end .page-text { top: 0; right: var(--edge); bottom: 12vh; width: auto; }
+/* A soft dark cloud, so the birds do not disturb the words. */
+.can-read .page-end .page-text::before { content: ""; position: absolute; inset: 6% 8%; z-index: -1; background: radial-gradient(closest-side, rgb(74 22 47 / 92%) 45%, rgb(74 22 47 / 0%)); }
+.is-light .team a { text-decoration-color: var(--plum); }
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+    .can-read .page:not(.page-end) .page-text { top: auto; right: var(--edge); bottom: 5svh; width: auto; }
+    .page-text { gap: 1.6vh; }
+    .page-title h1 { font-size: min(15vw, 9.5vh); }
+    .page-step h2 { font-size: min(21vw, 13vh); }
+    .page-why h2 { font-size: min(8.4vw, 4.6vh); }
+    .reasons { gap: 1.3vh; }
+    .reasons h3 { font-size: min(5.4vw, 2.6vh); }
+    .reasons p, .team p { max-width: none; margin-top: 0; font-size: min(4.3vw, 2.1vh); }
+    .team { gap: 1.8vh; }
+    .team a { font-size: min(10.5vw, 5.6vh); }
+    .page-end h2 { font-size: min(17vw, 11vh); }
+    html:not(.can-read) .page:has(.still) { grid-template-columns: minmax(0, 1fr); }
+}

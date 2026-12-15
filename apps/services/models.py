@@ -17,6 +17,15 @@ def quote_file_path(instance, filename):
 # ---------- Website content ----------
 
 
+# The Services page draws one of these screens for each service. A word in the name
+# or in the category decides. Everything else is shown as a website.
+SCREEN_WORDS = {
+    "shop": {"commerce", "ecommerce", "shop", "store"},
+    "phone": {"app", "apps"},
+    "film": {"video", "videos", "film", "films", "reel", "reels", "animation"},
+}
+
+
 class ServiceCategory(DisplayModel, SlugModel):
     """A group of services. Example: Web Development, Video Creation."""
 
@@ -72,6 +81,16 @@ class DigitalService(DisplayModel, SlugModel):
                 violation_error_message="Price cannot be less than 0.",
             )
         ]
+
+    @property
+    def screen(self):
+        """Which screen the Services page draws: website, shop, phone or film."""
+        for text in (self.slug, self.category.slug):
+            words = set(text.split("-"))
+            for screen, names in SCREEN_WORDS.items():
+                if words & names:
+                    return screen
+        return "website"
 
 
 class PortfolioItem(DisplayModel, SlugModel):

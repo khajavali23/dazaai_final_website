@@ -1,0 +1,66 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{# The Skill Tower: the camera climbs from the night to the sunrise. First each training has a floor, then each course. See training.js. #}
+
+{% block css %}<link rel="stylesheet" href="{% static 'frontend/css/training.css' %}">{% endblock %}
+{% block js %}<script defer src="{% static 'frontend/js/journey.js' %}"></script>
+<script defer src="{% static 'frontend/js/training.js' %}"></script>{% endblock %}
+{% block title %}{{ menu_item.label }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}{% url 'accounts:home' as join_url %}{% else %}{% url 'accounts:student_signup' as join_url %}{% endif %}
+<div class="climb" id="climb">
+    <div class="climb-stage" id="climb-stage">
+        <div class="heaven heaven-night" data-heaven aria-hidden="true"></div>
+        <div class="heaven heaven-dusk" data-heaven aria-hidden="true"></div>
+        <div class="heaven heaven-dawn" data-heaven aria-hidden="true"></div>
+        <div class="heaven heaven-sun" data-heaven aria-hidden="true"></div>
+        <div class="stars" id="stars" aria-hidden="true"></div>
+        <div class="sun" id="sun" aria-hidden="true"></div>
+        <div class="tower-view" aria-hidden="true"><div class="tower" id="tower"><div class="tower-turn" id="tower-turn"></div></div></div>
+
+        <section class="level level-title" data-stop="title">
+            <div class="level-text" data-text>
+                <h1>{% if hero %}{{ hero.title }}{% else %}{{ menu_item.label }}{% endif %}</h1>
+                {% if hero.subtitle %}<p>{{ hero.subtitle }}</p>{% endif %}
+            </div>
+        </section>
+
+        {% for service in training_services %}
+            {% include "frontend/partials/floor.html" with item=service group=menu_item.label kind="service" %}
+        {% endfor %}
+        {% for course in courses %}
+            {% include "frontend/partials/floor.html" with item=course group=course.category.name kind="course" %}
+        {% endfor %}
+
+        {% if steps %}
+            <section class="level level-steps" data-stop="steps">
+                <ol class="level-text" data-text>
+                    {% for step in steps %}
+                        <li data-row style="--step: {{ forloop.counter0 }}"><span class="step-count" aria-hidden="true">{{ forloop.counter }}</span><h2>{{ step.title }}</h2>{% if step.description %}<p>{{ step.description }}</p>{% endif %}</li>
+                    {% endfor %}
+                </ol>
+            </section>
+        {% endif %}
+
+        <section class="level level-top" data-stop="top">
+            {% if hero.image %}<div class="room room-top" data-room><img src="{{ hero.image.url }}" alt="" decoding="async"></div>{% endif %}
+            <div class="level-text" data-text>
+                <h2>{{ hero.subtitle|default:menu_item.tagline }}</h2>
+                <span class="magnetic" data-magnetic><a class="button top-button" href="{{ join_url }}">{{ site.start_text }}</a></span>
+            </div>
+        </section>
+
+        <div class="clouds" id="clouds" aria-hidden="true"></div>
+
+        {# Like the buttons in a lift: first the trainings, then the courses #}
+        <nav class="lift" data-lift="service" aria-label="{{ menu_item.label }}">
+            {% for service in training_services %}<a href="#{{ service.slug }}" aria-label="{{ service.name }}">{{ forloop.counter }}</a>{% endfor %}
+        </nav>
+        <nav class="lift" data-lift="course" aria-label="{{ menu_item.label }} 2">
+            {% for course in courses %}<a href="#{{ course.slug }}" aria-label="{{ course.name }}">{{ forloop.counter }}</a>{% endfor %}
+        </nav>
+    </div>
+</div>
+{% endblock %}

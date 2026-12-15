@@ -1,0 +1,85 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{# One long flight: title, every service, all services, steps, industries, button. See staffing.js. #}
+
+{% block css %}<link rel="stylesheet" href="{% static 'frontend/css/staffing.css' %}">{% endblock %}
+{% block js %}<script defer src="{% static 'frontend/js/journey.js' %}"></script>
+<script defer src="{% static 'frontend/js/staffing.js' %}"></script>{% endblock %}
+{% block title %}{{ menu_item.label }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}{% url 'accounts:home' as hire_url %}{% else %}{% url 'accounts:client_signup' as hire_url %}{% endif %}
+<div class="flight" id="flight">
+    <div class="flight-stage" id="flight-stage" data-theme="plum">
+        <div class="sky sky-plum" data-sky="plum" aria-hidden="true"></div>
+        <div class="sky sky-rose" data-sky="rose" aria-hidden="true"></div>
+        <div class="sky sky-gold" data-sky="gold" aria-hidden="true"></div>
+        <div class="sky sky-night" data-sky="night" aria-hidden="true"></div>
+
+        <div class="world" id="world">
+
+            <section class="stop stop-title" data-stop="title" data-theme="plum">
+                <div class="cloud" aria-hidden="true">
+                    {% for service in services %}{% if service.image and forloop.counter <= 8 %}<img class="cloud-{{ forloop.counter }}" src="{{ service.image.url }}" alt="">{% endif %}{% endfor %}
+                </div>
+                <div class="title-text" data-text>
+                    <h1>{% if hero %}{{ hero.title }}{% else %}{{ menu_item.label }}{% endif %}</h1>
+                    {% if hero.subtitle %}<p>{{ hero.subtitle }}</p>{% endif %}
+                </div>
+            </section>
+
+            {% for service in services %}
+                <section class="stop stop-service {% cycle 'is-right' 'is-left' %}" id="{{ service.slug }}" data-stop="service" data-theme="{% cycle 'plum' 'plum' 'plum' 'rose' 'rose' 'rose' 'gold' 'gold' 'gold' 'night' 'night' 'night' %}">
+                    {% if service.image %}<img class="service-picture" data-picture src="{{ service.image.url }}" alt="" decoding="async">{% endif %}
+                    <div class="service-text" data-text>
+                        <h2>{{ service.name }}</h2>
+                        {% if service.short_description %}<p>{{ service.short_description }}</p>{% endif %}
+                        {% if menu_item.button_text %}<a class="button service-button" href="{{ hire_url }}">{{ menu_item.button_text }}</a>{% endif %}
+                    </div>
+                </section>
+            {% endfor %}
+
+            {% if services %}
+                <nav class="stop stop-all" data-stop="all" data-theme="plum" aria-label="{{ menu_item.label }}">
+                    <ul>
+                        {% for service in services %}
+                            <li data-card><a href="#{{ service.slug }}">{% if service.image %}<img src="{{ service.image.url }}" alt="" decoding="async">{% endif %}<span>{{ service.name }}</span></a></li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+            {% for step in steps %}
+                <section class="stop stop-step" data-stop="step" data-theme="{% cycle 'rose' 'rose' 'rose' 'rose' 'rose' %}">
+                    <span class="gate" aria-hidden="true"></span><span class="gate gate-2" aria-hidden="true"></span><span class="gate gate-3" aria-hidden="true"></span>
+                    <div class="step-text" data-text>
+                        <p class="step-number">{{ forloop.counter }}</p>
+                        <h2>{{ step.title }}</h2>
+                        {% if step.description %}<p>{{ step.description }}</p>{% endif %}
+                    </div>
+                </section>
+            {% endfor %}
+
+            {% if industries %}
+                <section class="stop stop-words" data-stop="words" data-theme="gold">
+                    <ul>{% for industry in industries %}<li data-word>{{ industry.name }}</li>{% endfor %}</ul>
+                </section>
+            {% endif %}
+
+            <section class="stop stop-end" data-stop="end" data-theme="plum">
+                <div class="end-text" data-text>
+                    <h2>{{ hero.subtitle|default:menu_item.tagline }}</h2>
+                    {% if menu_item.button_text %}<span class="magnetic" data-magnetic><a class="button button-gold end-button" href="{{ hire_url }}">{{ menu_item.button_text }}</a></span>{% endif %}
+                </div>
+            </section>
+        </div>
+
+        {% if services %}
+            <nav class="rail" id="rail" aria-label="{{ menu_item.label }}">
+                {% for service in services %}<a href="#{{ service.slug }}" aria-label="{{ service.name }}"><span></span></a>{% endfor %}
+            </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

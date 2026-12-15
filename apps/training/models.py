@@ -95,6 +95,9 @@ class TrainingService(DisplayModel, SlugModel):
 
     short_description = models.CharField(max_length=250, blank=True)
     description = models.TextField(blank=True)
+    image = models.ImageField(
+        upload_to="training/", blank=True, validators=[MaxFileSizeValidator(2)]
+    )
     icon = models.CharField(max_length=50, blank=True, help_text="Icon name")
 
     class Meta(DisplayModel.Meta):

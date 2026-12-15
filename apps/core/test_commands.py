@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import StudentProfile
+from apps.placements.models import JobOpening
 from apps.staffing.models import Industry, StaffingService
 from apps.training.models import Batch, Course, Enrollment
 
@@ -58,6 +59,9 @@ class SampleDataTests(TestCase):
                         item.validate_constraints()
         with self.assertRaises(CommandError):
             run("sample_data")
+        count = JobOpening.objects.count()
+        run("sample_data", "--jobs")  # the jobs are already there
+        self.assertEqual(JobOpening.objects.count(), count)
         run("sample_data", "--remove")
         self.assertEqual(count_rows(), before)
 

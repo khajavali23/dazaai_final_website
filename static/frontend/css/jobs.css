@@ -1,0 +1,151 @@
+/* Jobs page: Open the Door. */
+
+.sr-only, .can-enter .gate-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gate, .arrive, .room { --night: #2a0818; --peach: #f6c99a; --milk: #fff3dc; }
+
+/* ---------- Search and buttons ---------- */
+.finder { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 22px; color: var(--plum-ink); }
+.finder-box input { width: min(86vw, 340px); height: 52px; padding: 0 22px; border: 0; border-radius: 26px; background: var(--milk); color: var(--plum-ink); font: 500 1.125rem Jost, Futura, sans-serif; }
+.finder-box input::placeholder { color: #8a5560; opacity: 1; }
+.finder-box input::-webkit-search-cancel-button { filter: grayscale(1) brightness(0.4); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.chip, .key { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #fbd9ae; color: var(--plum-ink); font-size: 1.0625rem; transition: background-color 0.25s, color 0.25s, transform 0.25s; }
+.chip:hover, .key:hover { background: var(--milk); }
+.chip[aria-pressed="true"] { background: var(--plum-ink); color: var(--milk); }
+.key { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; min-width: 52px; padding: 0 16px; border-radius: 26px; background: var(--milk); font-weight: 500; white-space: nowrap; }
+.key:active { transform: scale(0.94); }
+.key svg { width: 22px; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.key-lucky { padding: 0 28px; background: var(--plum-ink); color: var(--gold-light); }
+.key-lucky:hover { background: var(--plum); }
+.gate :focus-visible, .room :focus-visible { outline-color: var(--plum-ink); }
+
+/* ---------- One job ---------- */
+.job h2 { font-weight: 500; letter-spacing: -0.05em; line-height: 0.92; text-wrap: balance; }
+.job-facts { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.job-skills { display: flex; flex-wrap: wrap; gap: 8px; }
+.job-skills li { padding: 6px 16px; border-radius: 20px; background: rgb(106 37 71 / 12%); }
+.job-about { max-width: 56ch; }
+.job-about p + p { margin-top: 0.8em; }
+.job-button { min-height: 64px; padding-inline: 40px; background: var(--plum); color: var(--text); font-size: 1.375rem; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.job-button:hover { transform: translateY(-4px); }
+
+.arrive-text { display: grid; justify-items: center; gap: 5vh; padding: 0 var(--edge); text-align: center; }
+.arrive-text h2 { max-width: 14ch; font-size: clamp(3rem, min(7vw, 14vh), 9rem); font-weight: 500; letter-spacing: -0.05em; line-height: 0.94; text-wrap: balance; }
+.arrive-button { min-height: 72px; padding-inline: 44px; font-size: 1.625rem; }
+
+/* ---------- Without animation: a normal list ---------- */
+html:not(.can-enter) :is(.hall-sky, .door-body, .gate-light, .gate-doors, .motes, .hall-keys, .arrive-arch) { display: none; }
+html:not(.can-enter) .gate-heading { max-width: 14ch; padding: calc(var(--header-height) + 9vh) var(--edge) 7vh; font-size: clamp(3.25rem, min(8.6vw, 17vh), 11rem); font-weight: 500; letter-spacing: -0.055em; line-height: 0.92; }
+html:not(.can-enter) .hall { display: grid; gap: 36px; padding: 0 var(--edge) 10vh; }
+html:not(.can-enter) .finder { justify-content: start; }
+html:not(.can-enter) .doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; padding: 0; margin: 0; list-style: none; }
+html:not(.can-enter) .job { display: grid; gap: 18px; justify-items: start; align-content: start; height: 100%; padding: 32px; background: var(--milk); color: var(--plum-ink); }
+html:not(.can-enter) .job h2 { font-size: 2.5rem; }
+html:not(.can-enter) .hall-note { order: -1; font-size: 1.375rem; }
+html:not(.can-enter) .arrive { padding: 12vh 0; }
+
+/* ---------- The big door ---------- */
+.can-enter .site-header::before { opacity: 1; }
+.can-enter .gate { height: 360vh; }
+.can-enter .gate-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: var(--night); }
+.gate-doors { position: absolute; inset: 0; z-index: 4; perspective: 1500px; transform-style: flat; pointer-events: none; }
+.gate-leaf { position: absolute; inset: 0 50% 0 0; overflow: hidden; transform-origin: 0 50%; will-change: transform; background:
+    radial-gradient(120% 70% at 100% 60%, rgb(233 150 90 / 42%), transparent 70%),
+    linear-gradient(90deg, #35091f, #5d1d3c 55%, #7a2d4c); }
+.gate-r { inset: 0 0 0 50%; transform-origin: 100% 50%; background:
+    radial-gradient(120% 70% at 0% 60%, rgb(233 150 90 / 42%), transparent 70%),
+    linear-gradient(270deg, #35091f, #5d1d3c 55%, #7a2d4c); }
+/* Raised panels with a gold line, like an old palace door. */
+.gate-art { position: absolute; inset: calc(var(--header-height) + 3vh) 3.4vw 4vh; display: grid; grid-template-rows: 1.5fr 1fr; grid-template-columns: 1fr 1fr; gap: 3vh 2.2vw; }
+.gate-art i { border-radius: 3px; background: linear-gradient(150deg, rgb(255 190 150 / 10%), rgb(30 3 16 / 28%)); box-shadow: inset 0 0 0 2px #c08a4c, inset 0 0 0 9px rgb(45 8 26 / 70%), inset 0 0 0 10px rgb(233 189 124 / 45%), inset 14px 18px 40px rgb(20 2 11 / 45%), 0 2px 0 rgb(255 205 160 / 18%); }
+.gate-art i:first-child { grid-column: span 2; }
+.gate-l .gate-art i:first-child { border-top-left-radius: 46vh 40vh; }
+.gate-r .gate-art i:first-child { border-top-right-radius: 46vh 40vh; }
+.gate-title { position: absolute; top: calc(var(--header-height) * 0.5); bottom: 22vh; left: 0; display: grid; place-items: center; width: 100vw; text-align: center; }
+.gate-r .gate-title { left: -50vw; }
+.gate-title span { max-width: 10ch; color: var(--text); font-size: clamp(3.25rem, min(10.4vw, 19.5vh), 13rem); font-weight: 500; letter-spacing: -0.055em; line-height: 0.9; text-shadow: 0 3px 0 #3a0a21, 0 14px 40px rgb(20 2 11 / 55%); text-wrap: balance; }
+.gate-handle { position: absolute; right: 1.5vw; bottom: 9vh; width: 16px; height: 15vh; border-radius: 10px; background: linear-gradient(90deg, #8f5a26, #fdecc8 40%, #c9924a 75%, #7a4a1c); box-shadow: 0 10px 24px rgb(15 1 8 / 60%); }
+.gate-r .gate-handle { right: auto; left: 1.5vw; }
+.gate-shine { position: absolute; inset: 0; opacity: 0.4; background: linear-gradient(270deg, rgb(255 226 170 / 85%), rgb(255 190 120 / 22%) 9%, transparent 34%); }
+.gate-r .gate-shine { background: linear-gradient(90deg, rgb(255 226 170 / 85%), rgb(255 190 120 / 22%) 9%, transparent 34%); }
+.gate-light { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; background: radial-gradient(closest-side, #fffdf2, #ffe9b8 45%, #f8bf83); }
+.gate-rays { position: absolute; top: 50%; left: 50%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; background: repeating-conic-gradient(rgb(255 255 255 / 0%) 0deg, rgb(255 253 240 / 75%) 5deg, rgb(255 255 255 / 0%) 11deg, rgb(255 246 214 / 45%) 15deg, rgb(255 255 255 / 0%) 24deg); }
+.motes { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- The hall of doors ---------- */
+.can-enter .hall { --door-h: min(52vh, 540px); --door-w: calc(var(--door-h) * 0.53); position: absolute; inset: 0; color: var(--plum-ink); }
+.hall-sky, .hall-lake { position: absolute; inset: 0; overflow: hidden; }
+.hall-sky { background: linear-gradient(#d9776b, #ef9f7f 26%, #f9cb97 52%, #ffe9bd 76%); }
+.hall-sun { position: absolute; bottom: 5%; left: 50%; width: 92vh; height: 92vh; margin-left: -46vh; border-radius: 50%; background: radial-gradient(closest-side, #fffbe9 55%, #fff0c6 72%, rgb(255 236 188 / 55%) 84%, rgb(255 226 170 / 0%)); }
+.hall-lake { top: 76%; background: linear-gradient(#fff0cb, #f3b88c 22%, #cf7c6a 62%, #8f3f55); }
+.hall-lake::before { content: ""; position: absolute; inset: 0 24%; background: repeating-linear-gradient(rgb(255 250 228 / 85%) 0 3px, rgb(255 250 228 / 0%) 3px 14px); -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); }
+.can-enter .finder { position: absolute; top: calc(var(--header-height) + 14px); right: var(--edge); left: var(--edge); z-index: 2; }
+.can-enter .hall-note { position: absolute; bottom: calc(3.4vh + 62px); left: 50%; z-index: 2; width: max-content; max-width: 90vw; padding: 4px 18px; border-radius: 18px; background: rgb(255 243 220 / 82%); color: var(--plum-ink); font-size: 1.25rem; font-weight: 500; translate: -50% 0; }
+.hall-keys { position: absolute; bottom: 3.4vh; left: 50%; z-index: 2; display: flex; gap: 10px; translate: -50% 0; }
+
+.can-enter .doors { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; perspective: 1500px; perspective-origin: 50% calc(79% - var(--door-h) / 2); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.can-enter .doors.is-held { cursor: grabbing; }
+.can-enter .door { position: absolute; bottom: 21%; left: 50%; width: var(--door-w); height: var(--door-h); margin-left: calc(var(--door-w) / -2); transform-style: preserve-3d; visibility: hidden; will-change: transform; }
+.can-enter .door .job { display: none; }
+.door-body, .door-body > .door-frame { position: absolute; inset: 0; transform-style: preserve-3d; }
+.door-frame { border-radius: var(--arch) var(--arch) 0 0; }
+.door-frame::before { content: ""; position: absolute; inset: -13px -13px 0; border-radius: inherit; background: linear-gradient(100deg, #b27a3c, #fbe3b5 30%, #cf9850 60%, #fdecc8 80%, #a86f34); transform: translateZ(-3px); }
+.door-world { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: radial-gradient(circle at 50% 74%, #fffef6 16%, #fff3c9 30%, #ffd796 58%, #f5a77c); }
+.door-leaf { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; border-radius: inherit; background: linear-gradient(105deg, var(--c1), var(--c2)); color: var(--milk); text-align: left; transform: rotateY(var(--turn, 0deg)); transform-origin: 0 50%; transform-style: preserve-3d; cursor: inherit; }
+.door-leaf::before { content: ""; position: absolute; inset: 7% 10% 7%; border-radius: calc(var(--arch) * 0.8) calc(var(--arch) * 0.8) 4px 4px; background: linear-gradient(160deg, rgb(255 255 255 / 13%), rgb(40 5 20 / 16%)); box-shadow: inset 0 0 0 2px rgb(251 227 181 / 55%), inset 5px 7px 18px rgb(40 5 20 / 30%); }
+.door-leaf::after { content: ""; position: absolute; top: 60%; right: 3.2%; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe9, #e2ad62 45%, #85521f); box-shadow: 0 4px 8px rgb(40 5 20 / 45%); transform: translateZ(8px); }
+.door-words { position: absolute; inset: 24% 13% 12% 16%; display: flex; flex-direction: column; gap: 10px; font-size: min(1.1875rem, calc(var(--door-w) * 0.071)); line-height: 1.2; backface-visibility: hidden; transform: translateZ(1px); }
+/* --long: the letters of the longest word (jobs.js). So a word never breaks. */
+.door-title { font-size: min(4.5vh, 2.5rem, calc(var(--door-w) * 1.3 / var(--long, 9))); font-weight: 500; letter-spacing: -0.035em; line-height: 0.98; overflow-wrap: break-word; }
+.door-pay { margin-top: auto; white-space: nowrap; }
+/* The light that comes out and falls on the water. */
+.door-glow { position: absolute; top: 100%; left: -30%; width: 160%; height: 46%; background: radial-gradient(60% 100% at 50% 0, rgb(255 252 232 / 95%), rgb(255 238 190 / 0%)); opacity: var(--glow, 0); }
+.door-mirror { position: absolute; top: 100%; right: 0; left: 0; height: 100%; opacity: 0.3; transform: scaleY(-1); -webkit-mask-image: linear-gradient(transparent 52%, #000); mask-image: linear-gradient(transparent 52%, #000); }
+.door-mirror .door-frame { position: absolute; inset: 0; }
+.door { --arch: calc(var(--door-w) / 2); --c1: #7a2d4c; --c2: #4b1431; }
+.door-2 { --arch: 8px; --c1: #c9604a; --c2: #933a35; }
+.door-3 { --arch: 60px; --c1: #a5763a; --c2: #74481f; }
+.door-4 { --c1: #b8506a; --c2: #7f2d49; }
+.door-5 { --arch: 8px; --c1: #5c1330; --c2: #320719; }
+.door-6 { --arch: 60px; --c1: #b4573f; --c2: #742a2c; }
+.door-plain { --c1: #b98b7c; --c2: #94655f; }
+.door-plain .door-leaf { cursor: inherit; }
+
+/* ---------- Inside a door: the job ---------- */
+.room { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; border: 0; overflow: hidden auto; background: linear-gradient(120deg, #fff6e2, #ffe6b9 60%, #f9c48f); color: var(--plum-ink); }
+.room::backdrop { background: none; }
+.room-sun { position: fixed; right: -16vh; bottom: -34vh; width: 118vh; height: 118vh; border-radius: 50%; background: radial-gradient(closest-side, #fffdf3 60%, rgb(255 250 226 / 70%) 78%, rgb(255 246 214 / 0%)); pointer-events: none; }
+.room-job { position: relative; display: grid; align-content: center; min-height: 100%; padding: 110px var(--edge) 120px; }
+.room .job { display: grid; justify-items: start; gap: 3.2vh; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; }
+.room .job h2 { max-width: 12ch; font-size: clamp(3.25rem, min(10vw, 19vh), 12rem); }
+.room .job-facts { font-size: clamp(1.25rem, 1.9vw, 1.875rem); font-weight: 500; color: var(--plum); }
+.room-keys { position: fixed; top: 24px; right: var(--edge); display: flex; gap: 10px; }
+.room-keys .key { padding: 0 26px; background: var(--plum-ink); color: var(--gold-light); }
+.room-keys .key:hover { background: var(--plum); }
+
+/* ---------- The last door grows until you are inside ---------- */
+.can-enter .arrive { height: 230vh; background: linear-gradient(#8f3f55, #6d2743 30vh, #4b1431); }
+.can-enter .arrive-stage { position: sticky; top: 0; display: grid; place-items: center; height: 100vh; height: 100svh; overflow: clip; }
+.arrive-arch { position: absolute; bottom: 0; left: 50%; width: 150vmax; height: 150vmax; margin-left: -75vmax; border-radius: 75vmax 75vmax 0 0; background: radial-gradient(circle at 50% 66%, #fffdf0 12%, #ffeec2 26%, #fbc88f 46%, #e58a70 70%); box-shadow: 0 0 0 1.6vmax #e2ad62; transform-origin: 50% 100%; }
+.can-enter .arrive-text { position: relative; color: var(--plum-ink); }
+.can-enter .arrive-button { background: var(--plum-ink); color: var(--gold-light); }
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+    .can-enter .hall { --door-h: min(44svh, 124vw); }
+    .gate-art { inset: calc(var(--header-height) + 2vh) 12px 3vh; grid-template-columns: 1fr; grid-template-rows: 1.5fr 1fr; }
+    .gate-art i:nth-child(3) { display: none; }
+    .gate-art i:first-child { grid-column: auto; }
+    .gate-title span { font-size: min(17vw, 11vh); }
+    .gate-handle { right: 8px; width: 11px; }
+    .gate-r .gate-handle { left: 8px; }
+    .can-enter .finder { gap: 8px; }
+    .can-enter .chips { flex-wrap: nowrap; justify-content: start; max-width: 100vw; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; }
+    .chip { flex: none; min-height: 40px; padding: 0 15px; font-size: 1rem; }
+    .finder-box input { height: 48px; }
+    .door-frame::before { inset: -9px -9px 0; }
+    .room .job h2 { font-size: min(15vw, 11vh); }
+    .room-job { padding-top: 100px; }
+    .arrive-text h2 { font-size: min(13vw, 9vh); }
+}
+@media (max-height: 620px) and (min-aspect-ratio: 1) { .can-enter .hall { --door-h: 42vh; } }

@@ -12,6 +12,7 @@
     <link rel="preload" href="{% static 'frontend/fonts/jost.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'frontend/css/base.css' %}">
     <link rel="stylesheet" href="{% static 'frontend/css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'frontend/css/footer.css' %}">
     {% block css %}{% endblock %}
 
     {# Hides the parts that animate in. If the animation files do not load, everything shows after 2.5 seconds. #}
@@ -28,6 +29,7 @@
     <script defer src="{% static 'frontend/js/main.js' %}"></script>
     <script defer src="{% static 'frontend/js/header.js' %}"></script>
     {% block js %}{% endblock %}
+    <script defer src="{% static 'frontend/js/footer.js' %}"></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#content">Skip to content</a>
@@ -40,5 +42,7 @@
         {% endfor %}
         {% block content %}{% endblock %}
     </main>
+
+    {% include "frontend/partials/footer.html" %}
 </body>
 </html>

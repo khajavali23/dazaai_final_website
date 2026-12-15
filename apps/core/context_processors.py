@@ -32,18 +32,22 @@ def website(request):
 def build_main_menu(request):
     match = request.resolver_match
     current = match.url_name if match and match.app_name == "core" else ""
-    return [
+    menu = [
         {
             "page": item.page,
             "label": item.label,
             "tagline": item.tagline,
             "button_text": item.button_text,
+            "footer_button_text": item.footer_button_text,
             "url": reverse(f"core:{item.page}"),
             "is_current": item.page == current,
             "groups": get_groups(item),
         }
         for item in MenuItem.objects.active()
     ]
+    for item in menu:  # all links in one list, without the group titles
+        item["links"] = [link for group in item["groups"] for link in group["links"]]
+    return menu
 
 
 def get_groups(item):

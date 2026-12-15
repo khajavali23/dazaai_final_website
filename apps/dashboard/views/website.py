@@ -10,6 +10,7 @@ from apps.core.models import (
     ProcessStep,
     SiteSettings,
     Stat,
+    Subscriber,
 )
 
 from ..forms import EnquiryForm
@@ -53,6 +54,18 @@ class EnquirySection(Section):
         ]
 
 
+class SubscriberSection(Section):
+    model = Subscriber
+    section = "subscriber"
+    title = "Newsletter emails"
+    one = "email"
+    about = "People who gave their email in the footer. Delete one if the person asks."
+    columns = [("Email", "email"), ("Date", day("created_at"))]
+    search_fields = ["email"]
+    fields = ["email"]
+    can_add = False
+
+
 class MenuItemSection(ContentSection):
     model = MenuItem
     section = "menu_item"
@@ -65,7 +78,14 @@ class MenuItemSection(ContentSection):
         ("Order", "display_order"),
     ]
     search_fields = ["label"]
-    fields = ["label", "tagline", "button_text", "display_order", "is_active"]
+    fields = [
+        "label",
+        "tagline",
+        "button_text",
+        "footer_button_text",
+        "display_order",
+        "is_active",
+    ]
     can_add = False  # one link for each page, and the pages are in the code
     can_delete = False
 
@@ -166,7 +186,13 @@ class SettingsView(FormPage, UpdateView):
         "youtube_url",
         "login_text",
         "start_text",
+        "footer_title",
         "footer_text",
+        "newsletter_title",
+        "newsletter_button",
+        "newsletter_thanks",
+        "privacy_text",
+        "terms_text",
         "meta_description",
     ]
 

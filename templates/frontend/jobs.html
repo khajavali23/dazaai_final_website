@@ -1,0 +1,102 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{# Open the Door: a giant double door opens, and behind it every job is a door. See jobs.js. #}
+
+{% block css %}<link rel="stylesheet" href="{% static 'frontend/css/jobs.css' %}">{% endblock %}
+{% block js %}<script defer src="{% static 'frontend/js/jobs.js' %}"></script>{% endblock %}
+{% block title %}{{ menu_item.label }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+{% firstof hero.title menu_item.label as title %}
+{% if is_student %}{% url 'placements:student_jobs' as join_url %}{% elif user.is_authenticated %}{% url 'accounts:home' as join_url %}{% else %}{% url 'accounts:student_signup' as join_url %}{% endif %}
+<div class="gate" id="gate">
+    <div class="gate-stage" id="gate-stage">
+        <h1 class="gate-heading">{{ title }}</h1>
+
+        <section class="hall" id="hall" aria-label="{{ menu_item.label }}">
+            <div class="hall-sky" aria-hidden="true"><div class="hall-sun" data-sun></div><div class="hall-lake"></div></div>
+
+            {% if jobs %}
+            <form class="finder" id="finder" role="search">
+                <label class="finder-box"><span class="sr-only">Search jobs</span><input type="search" id="finder-words" placeholder="Job, skill or city" autocomplete="off"></label>
+                {% for group in filters %}<div class="chips" data-group>{% for name in group %}<button type="button" class="chip" data-chip="{{ name }}" aria-pressed="false">{{ name }}</button>{% endfor %}</div>{% endfor %}
+            </form>
+            {% endif %}
+
+            <ol class="doors" id="doors">
+                {% for job in jobs %}
+                    <li class="door" id="{{ job.slug }}" data-job data-tags="{{ job.get_job_type_display }}|{{ job.get_work_mode_display }}" data-search="{{ job.title }} {{ job.skills_required }} {{ job.location }} {{ job.industry|default:'' }} {{ job.get_job_type_display }} {{ job.get_work_mode_display }}">
+                        <div class="door-body">
+                            <div class="door-glow" aria-hidden="true"></div>
+                            <div class="door-frame">
+                                <div class="door-world" aria-hidden="true"></div>
+                                <button type="button" class="door-leaf" aria-haspopup="dialog">
+                                    <span class="door-words"><span class="door-title">{{ job.title }}</span>{% if job.location %}<span>{{ job.location }}</span>{% endif %}{% if job.salary_text %}<span class="door-pay">{{ job.salary_text }}</span>{% endif %}</span>
+                                </button>
+                            </div>
+                            <div class="door-mirror" aria-hidden="true"><div class="door-frame"><div class="door-world"></div><div class="door-leaf"></div></div></div>
+                        </div>
+                        <article class="job">
+                            <h2>{{ job.title }}</h2>
+                            <ul class="job-facts">
+                                {% if job.location %}<li>{{ job.location }}</li>{% endif %}
+                                <li>{{ job.get_work_mode_display }}</li>
+                                <li>{{ job.get_job_type_display }}</li>
+                                <li>{{ job.experience_text }}</li>
+                                {% if job.salary_text %}<li>{{ job.salary_text }}</li>{% endif %}
+                                {% if job.positions > 1 %}<li>{{ job.positions }} people needed</li>{% endif %}
+                            </ul>
+                            <div class="job-about">{{ job.description|linebreaks }}</div>
+                            {% if job.skill_list %}<ul class="job-skills">{% for skill in job.skill_list %}<li>{{ skill }}</li>{% endfor %}</ul>{% endif %}
+                            {% if job.pk in applied %}
+                                <a class="button job-button" href="{% url 'placements:student_applications' %}">You applied. See my applications</a>
+                            {% elif can_apply %}
+                                <a class="button job-button" href="{% url 'placements:student_apply' job.slug %}">Apply now</a>
+                            {% endif %}
+                            {% if job.last_date %}<p class="job-date">Last date to apply: {{ job.last_date|date:"j F Y" }}</p>{% endif %}
+                        </article>
+                    </li>
+                {% endfor %}
+            </ol>
+
+            <p class="hall-note" id="hall-note" role="status">{% if jobs %}{{ jobs|length }} open job{{ jobs|length|pluralize }}{% else %}There are no open jobs now. Please come back soon.{% endif %}</p>
+            {% if jobs|length > 1 %}
+            <div class="hall-keys" id="hall-keys">
+                <button type="button" class="key" data-move="-1" aria-label="Previous job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+                {% if jobs|length > 3 %}<button type="button" class="key key-lucky" id="lucky">Surprise me</button>{% endif %}
+                <button type="button" class="key" data-move="1" aria-label="Next job"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+            </div>
+            {% endif %}
+        </section>
+
+        {# The big door. The title is on both halves, so it opens together with them. #}
+        <div class="gate-light" id="gate-light" aria-hidden="true"><div class="gate-rays"></div></div>
+        <div class="gate-doors" id="gate-doors" aria-hidden="true">
+            {% for side in "lr" %}
+                <div class="gate-leaf gate-{{ side }}" data-leaf><div class="gate-art"><i></i><i></i><i></i></div><div class="gate-title"><span>{{ title }}</span></div><b class="gate-handle"></b><div class="gate-shine"></div></div>
+            {% endfor %}
+        </div>
+        <canvas class="motes" id="motes" aria-hidden="true"></canvas>
+    </div>
+</div>
+
+<section class="arrive" id="arrive">
+    <div class="arrive-stage">
+        <div class="arrive-arch" id="arrive-arch" aria-hidden="true"></div>
+        <div class="arrive-text" id="arrive-text">
+            <h2>{{ hero.subtitle|default:site.start_text }}</h2>
+            <span class="magnetic" data-magnetic><a class="button button-gold arrive-button" href="{{ join_url }}">{% if is_student %}Find jobs{% else %}{{ site.start_text }}{% endif %}</a></span>
+        </div>
+    </div>
+</section>
+
+<dialog class="room" id="room" aria-label="{{ menu_item.label }}" data-lenis-prevent>
+    <div class="room-sun" aria-hidden="true"></div>
+    <div class="room-job" id="room-job"></div>
+    <div class="room-keys">
+        {% if jobs|length > 1 %}<button type="button" class="key" id="room-next">Next door</button>{% endif %}
+        <button type="button" class="key" id="room-close">Close</button>
+    </div>
+</dialog>
+{% endblock %}

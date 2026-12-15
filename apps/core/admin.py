@@ -10,6 +10,7 @@ from .models import (
     ProcessStep,
     SiteSettings,
     Stat,
+    Subscriber,
 )
 
 admin.site.site_header = "Dzaaai Admin"
@@ -32,7 +33,20 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             {"fields": ["facebook_url", "instagram_url", "linkedin_url", "youtube_url"]},
         ),
         ("Header buttons", {"fields": ["login_text", "start_text"]}),
-        ("Footer and Google", {"fields": ["footer_text", "meta_description"]}),
+        (
+            "Footer",
+            {
+                "fields": [
+                    "footer_title",
+                    "footer_text",
+                    "newsletter_title",
+                    "newsletter_button",
+                    "newsletter_thanks",
+                ]
+            },
+        ),
+        ("Legal pages", {"fields": ["privacy_text", "terms_text"]}),
+        ("Google", {"fields": ["meta_description"]}),
     ]
 
     def has_add_permission(self, request):
@@ -112,3 +126,10 @@ class EnquiryAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(Subscriber)
+class SubscriberAdmin(admin.ModelAdmin):
+    list_display = ["email", "created_at"]
+    search_fields = ["email"]
+    date_hierarchy = "created_at"

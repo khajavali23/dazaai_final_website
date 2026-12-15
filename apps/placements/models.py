@@ -151,6 +151,10 @@ class JobOpening(TimeStampedModel):
         super().save(*args, **kwargs)
 
     @property
+    def skill_list(self):
+        return [text.strip() for text in self.skills_required.split(",") if text.strip()]
+
+    @property
     def is_open(self):
         """Same rule as JobOpening.objects.open(), for one job."""
         return (

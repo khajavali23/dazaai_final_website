@@ -1,7 +1,7 @@
 """Pages of the public website."""
 from django.urls import path
 
-from .views import PageView
+from .views import ContactView, LegalView, NewsletterView, PageView
 
 app_name = "core"
 
@@ -13,5 +13,12 @@ urlpatterns = [
     path("services/", PageView.as_view(page="services"), name="services"),
     path("jobs/", PageView.as_view(page="jobs"), name="jobs"),
     path("about/", PageView.as_view(page="about"), name="about"),
-    path("contact/", PageView.as_view(page="contact"), name="contact"),
+    path("contact/", ContactView.as_view(), name="contact"),
+    path("newsletter/", NewsletterView.as_view(), name="newsletter"),
+    path(
+        "privacy/",
+        LegalView.as_view(title="Privacy", field="privacy_text"),
+        name="privacy",
+    ),
+    path("terms/", LegalView.as_view(title="Terms", field="terms_text"), name="terms"),
 ]

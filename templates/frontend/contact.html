@@ -1,0 +1,85 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{# A Letter to Hyderabad: from space to the city, then a letter that flies there. See contact.js. #}
+
+{% block css %}<link rel="stylesheet" href="{% static 'frontend/css/contact.css' %}">{% endblock %}
+{% block js %}<script defer src="{% static 'frontend/js/earth.js' %}"></script>
+<script defer src="{% static 'frontend/js/contact.js' %}"></script>{% endblock %}
+{% block title %}{{ menu_item.label }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="travel" id="travel" data-land="{% static 'frontend/images/land.png' %}">
+    <div class="sky-stage" id="sky-stage" aria-hidden="true">
+        <canvas class="earth" id="earth"></canvas>
+        <div class="places" id="places"></div>
+    </div>
+
+    <section class="start" id="start">
+        <h1 id="start-title">{% if hero %}{{ hero.title }}{% else %}{{ menu_item.label }}{% endif %}</h1>
+        <div class="start-links" id="start-links">
+            <a class="button button-gold start-button" href="#letter">{{ hero.subtitle|default:"Write to us" }}</a>
+            {% if site.phone %}<a class="text-link" href="tel:{{ site.phone }}">{{ site.phone_text }}</a>{% endif %}
+            {% if site.whatsapp_number %}<a class="text-link" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+            {% if site.email %}<a class="text-link" href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+        </div>
+    </section>
+
+    {% if site.address %}
+    <section class="where" id="where">
+        <div class="where-text" id="where-text">
+            <h2>{{ site.address|linebreaksbr }}</h2>
+            <div class="where-links">
+                <button type="button" class="button where-button" id="map-open" hidden>See the street map</button>
+                <a class="text-link" href="{{ site.map_link }}" target="_blank" rel="noopener">Open in Google Maps</a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="write" id="write">
+        <div class="letter-space" id="letter-space">
+            <form class="letter" id="letter" method="post" action="{% url 'core:contact' %}#letter" novalidate>
+                {% csrf_token %}
+                <div class="stamp-mark" aria-hidden="true"><svg viewBox="372 156 618 426"><use href="#heart-shape" width="1390" height="670"/></svg></div>
+                <h2 class="letter-hello">Dear {{ site.site_name }},</h2>
+
+                <div class="line-row">
+                    <label for="{{ form.name.id_for_label }}">my name is</label>
+                    <div>{{ form.name }}<p class="letter-error" id="error-name">{{ form.name.errors.0 }}</p></div>
+                </div>
+                <fieldset class="line-row">
+                    <legend>I want to talk about</legend>
+                    <div class="topics">{% for radio in form.division %}<label class="topic">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}<p class="letter-error" id="error-division">{{ form.division.errors.0 }}</p></div>
+                </fieldset>
+                <div class="line-row line-message">
+                    <label for="{{ form.message.id_for_label }}">and I want to say</label>
+                    <div>{{ form.message }}<p class="letter-error" id="error-message">{{ form.message.errors.0 }}</p></div>
+                </div>
+                <div class="line-row">
+                    <label for="{{ form.email.id_for_label }}">Write back to me at</label>
+                    <div>{{ form.email }}<p class="letter-error" id="error-email">{{ form.email.errors.0 }}</p></div>
+                </div>
+                <div class="line-row">
+                    <label for="{{ form.phone.id_for_label }}">or call me on <small>(you can leave this empty)</small></label>
+                    <div>{{ form.phone }}<p class="letter-error" id="error-phone">{{ form.phone.errors.0 }}</p></div>
+                </div>
+                <div class="letter-trap" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+                <button type="submit" class="button send-button" id="send">Send the letter</button>
+                <p class="letter-answer" id="letter-answer" role="status"></p>
+            </form>
+            <div class="folds" id="folds" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="thanks" id="thanks" tabindex="-1" hidden>
+                <p id="thanks-text"></p>
+                <button type="button" class="button button-gold" id="again">Write another letter</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% if site.map_embed %}
+<dialog class="street" id="street" aria-label="Map" data-map="{{ site.map_embed }}" data-lenis-prevent>
+    <button type="button" class="button street-close" id="map-close">Close the map</button>
+</dialog>
+{% endif %}
+{% endblock %}

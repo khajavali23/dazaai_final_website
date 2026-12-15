@@ -15,6 +15,7 @@ from apps.core.models import (
     ProcessStep,
     SiteSettings,
     Stat,
+    Subscriber,
 )
 from apps.payments.models import Payment
 from apps.placements.models import Application, Interview, JobOpening, Placement
@@ -130,6 +131,7 @@ class SectionsTestCase(TestCase):
                 enrollment=enrollment, amount=10000, method="cash", status="paid"
             ),
             "enquiry": Enquiry.objects.create(message="Hello", **person),
+            "subscriber": Subscriber.objects.create(email="n@x.com"),
             "menu_item": MenuItem.objects.get(page="staffing"),
             "hero": HeroSection.objects.create(division="main", title="Welcome"),
             "stat": Stat.objects.create(value="10", label="Students"),

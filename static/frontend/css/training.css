@@ -1,0 +1,97 @@
+/* Training page: the Skill Tower. */
+
+.climb-stage { --ink: var(--text); --accent: var(--gold); position: relative; color: var(--ink); background: #170512; transition: color 0.5s; }
+.climb-stage.is-day { --ink: var(--plum-ink); --accent: var(--plum); }
+.heaven { position: absolute; inset: 0; opacity: 0; }
+.heaven-night { background: linear-gradient(#0e0310, #2a0a24 60%, #541a3d); opacity: 1; }
+.heaven-dusk { background: linear-gradient(#35102f, #6f2549 55%, #a84c60); }
+.heaven-dawn { background: linear-gradient(#b9626f, #eeb0a1 50%, #fbdcb8); }
+.heaven-sun { background: linear-gradient(#f3b98f, #fbdb9f 50%, #fff3d2); }
+
+/* ---------- Text ---------- */
+.level h1, .level h2 { font-weight: 500; letter-spacing: -0.055em; line-height: 0.92; text-wrap: balance; }
+.level-text { display: grid; justify-items: start; gap: 2.6vh; }
+.level-text p { max-width: 26ch; font-size: clamp(1.25rem, min(1.9vw, 3.4vh), 1.875rem); line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+.level-title h1 { font-size: clamp(3.25rem, min(8.6vw, 17vh), 11rem); }
+.level-service h2 { font-size: clamp(2.75rem, min(5.6vw, 11.5vh), 7rem); }
+.level-course h2 { font-size: clamp(3rem, min(7vw, 14vh), 8.5rem); }
+.level-text .level-group { color: var(--accent); }
+.level-facts { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+.level-button, .top-button { min-height: 56px; padding-inline: 28px; background: var(--foil); color: var(--plum-ink); font-size: 1.25rem; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.is-day :is(.level-button, .top-button) { background: var(--plum); color: var(--text); }
+.level-button:hover { transform: translateY(-4px); }
+.top-button { min-height: 72px; padding-inline: 44px; font-size: 1.625rem; }
+.climb :focus-visible { outline-color: var(--ink); }
+
+.level-steps ol { display: flex; flex-direction: column-reverse; gap: 2.2vh; padding: 0; margin: 0; list-style: none; }
+/* Each step starts a little more to the right, like real stairs. Number 1 is at the bottom. */
+.level-steps li { display: grid; grid-template-columns: auto 1fr; gap: 0 22px; align-items: center; margin-left: calc(var(--step) * 4.2vw); }
+.level-steps h2 { font-size: clamp(2rem, min(4.6vw, 8vh), 5.5rem); line-height: 0.95; }
+.level-steps p { grid-column: 2; max-width: none; font-size: clamp(1.0625rem, 1.5vw, 1.5rem); }
+.step-count { display: grid; grid-row: span 2; place-items: center; width: 2.7em; height: 2.7em; border-radius: 50%; background: var(--accent); color: var(--plum-ink); font-size: 1.25rem; font-weight: 500; }
+.is-day .step-count { color: var(--text); }
+.level-top h2 { max-width: 11ch; font-size: clamp(3rem, min(6.6vw, 13vh), 8.5rem); }
+.room img { display: block; width: 100%; }
+.lift { display: none; }
+
+/* ---------- Without animation: normal sections ---------- */
+html:not(.can-climb) :is(.heaven, .stars, .sun, .tower-view, .clouds) { display: none; }
+html:not(.can-climb) .climb-stage { background: none; }
+html:not(.can-climb) .level { display: grid; align-content: center; min-height: 62vh; padding: 9vh var(--edge); }
+html:not(.can-climb) .level:has(.room) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; }
+html:not(.can-climb) .room { order: 2; max-width: 70vh; }
+html:not(.can-climb) .room-light { display: none; }
+
+/* ---------- With animation ---------- */
+/* The tower goes behind the header, so the header always has its glass. */
+.can-climb .site-header::before { opacity: 1; }
+/* --x: the middle of the tower. --room: the size of one room. training.js reads both. */
+.can-climb .climb-stage { --x: 70vw; --y: 52vh; --room: min(50vw, 88vh); position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: clip; }
+.can-climb .level { position: absolute; inset: 0; pointer-events: none; }
+.can-climb .level.is-here :is(a, .magnetic) { pointer-events: auto; }
+/* A room goes around the tower. Behind the tower = 1, the tower = 2, in front = 3. */
+.can-climb .level { z-index: 3; }
+.can-climb .level.is-behind { z-index: 1; }
+.tower-view { position: absolute; inset: 0; z-index: 2; }
+.can-climb .tower { position: absolute; top: 0; bottom: 0; left: var(--x); width: var(--tower); margin-left: calc(var(--tower) / -2); overflow: clip; --tower: calc(var(--room) * 0.74); }
+.tower-turn { position: absolute; inset: 0 0 auto; height: calc(100% + var(--tower) * 1.8); background: url("../images/tower.webp") 0 0 / 100% auto repeat-y; will-change: transform; }
+.can-climb .room { position: absolute; top: var(--y); left: var(--x); width: var(--room); margin: calc(var(--room) / -2) 0 0 calc(var(--room) / -2); }
+/* A dark room, and the same room with the light on. */
+.can-climb .room:not(.room-top) > img:first-child { filter: brightness(0.36) saturate(0.85); }
+.can-climb .room-light { position: absolute; inset: 0; opacity: 0; }
+.can-climb .room-top { --room: min(56vw, 98vh); }
+.can-climb .level-text { position: absolute; top: calc(var(--header-height) * 0.7); bottom: 0; left: var(--edge); width: 43vw; align-content: center; }
+.can-climb .level-steps ol { justify-content: center; width: 50vw; }
+
+.stars i { position: absolute; border-radius: 50%; background: #ffe9c9; }
+.sun { position: absolute; top: var(--y, 50%); left: var(--x, 50%); width: 124vh; aspect-ratio: 1; margin: -70vh 0 0 -62vh; border-radius: 50%; background: radial-gradient(closest-side, #fffdf3 34%, #fff0bd 46%, rgb(255 224 150 / 45%) 62%, transparent); opacity: 0; }
+/* In front of the tower, but behind the rooms and the words. */
+.clouds { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.clouds img { position: absolute; top: 0; left: 0; opacity: 0; }
+
+.can-climb .lift { position: absolute; top: 50%; right: 14px; z-index: 5; display: grid; grid-template-columns: repeat(2, 38px); gap: 6px; padding: 10px; border-radius: 14px; background: rgb(40 6 23 / 72%); translate: 0 -50%; opacity: 0; transition: opacity 0.4s; direction: ltr; }
+.can-climb .lift.is-on { opacity: 1; }
+.can-climb .lift:not(.is-on):not(:focus-within) { pointer-events: none; }
+.lift a { display: grid; place-items: center; height: 38px; border-radius: 50%; color: var(--gold-light); font-size: 1.0625rem; text-decoration: none; box-shadow: inset 0 0 0 1px rgb(233 189 124 / 45%); transition: background-color 0.3s, color 0.3s; }
+.lift a:is(:hover, .is-now) { background: var(--gold); color: var(--plum-ink); }
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+    .can-climb .climb-stage { --x: 50vw; --y: calc(var(--header-height) + 23svh); --room: min(104vw, 54svh); }
+    .can-climb .room-top { --room: min(110vw, 56svh); }
+    .can-climb .level-text, .can-climb .level-steps ol { top: auto; right: var(--edge); bottom: 84px; width: auto; }
+    /* The tower disappears softly behind the words, so they are easy to read. */
+    .can-climb :is(.tower-view, .clouds) { -webkit-mask-image: linear-gradient(#000 44%, transparent 60%); mask-image: linear-gradient(#000 44%, transparent 60%); }
+    .level-text { gap: 1.5vh; }
+    .level-title h1, .level-top h2 { font-size: min(14vw, 9.5vh); }
+    .level-course h2 { font-size: min(13vw, 8.5vh); }
+    .level-service h2 { font-size: min(11vw, 6.4vh); }
+    .can-climb .level-title .level-text { bottom: 6vh; }
+    /* The steps need the full screen, so they get a soft light sheet. */
+    .can-climb .level-steps ol { padding: 24px 20px; border-radius: 18px; background: rgb(255 243 224 / 88%); color: var(--plum-ink); }
+                .level-steps li { margin-left: calc(var(--step) * 3.5vw); gap: 0 14px; }
+    .level-steps h2 { font-size: 1.875rem; }
+    .step-count { background: var(--plum); color: var(--text); font-size: 1rem; }
+    .can-climb .lift { top: auto; right: auto; bottom: 10px; left: 50%; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(7.4vw, 44px); gap: 0; padding: 4px; translate: -50% 0; }
+    .lift a { height: min(7.4vw, 44px); min-height: 28px; font-size: 0.9375rem; box-shadow: none; }
+}

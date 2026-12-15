@@ -1,0 +1,101 @@
+/* The footer: a darker sheet of leather under the page. */
+
+.site-footer { position: relative; overflow: clip; background: var(--plum-ink); }
+.footer-inner { box-shadow: inset 0 0 0 100vmax rgb(38 5 22 / 58%); }
+.footer-inner a { text-decoration: none; }
+
+/* ---------- 1. The big question ---------- */
+.footer-call { display: grid; align-content: space-between; gap: 7vh; min-height: 92vh; padding: 12vh var(--edge) 0; }
+.footer-title { text-wrap: balance; margin-left: -0.04em; font-size: clamp(3.25rem, min(11.5vw, 21vh), 14rem); font-weight: 500; line-height: 0.92; letter-spacing: -0.055em; }
+.word { display: inline-block; overflow: clip; padding: 0.06em 0.06em 0.22em; margin: -0.06em -0.06em -0.22em; vertical-align: top; }
+.word > span { display: inline-block; }
+
+.footer-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; margin-inline: calc(-1 * var(--edge)); border-block: 1px solid rgb(233 189 124 / 38%); }
+.footer-buttons li + li { border-left: 1px solid rgb(233 189 124 / 38%); }
+.footer-button { position: relative; display: flex; align-items: center; height: clamp(120px, 22vh, 220px); padding-inline: var(--edge); overflow: hidden; }
+.footer-button-fill { position: absolute; inset: 0; background: var(--gold); transform: scaleY(0); transform-origin: bottom; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.footer-button-text { position: relative; color: var(--gold); font-size: clamp(2rem, 4.6vw, 5rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em; transition: color 0.3s; }
+/* On hover, the hand of this department comes in. */
+.footer-button-hand { --hand: var(--plum); position: absolute; top: 50%; right: -2vw; width: 24vw; margin-top: -5.8vw; overflow: visible; opacity: 0; transform: translateX(70%); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s; }
+.footer-button-staffing { right: -9vw; }
+.footer-button-services { right: -10vw; }
+.footer-button:is(:hover, :focus-visible) .footer-button-fill { transform: none; }
+.footer-button:is(:hover, :focus-visible) .footer-button-text { color: var(--plum-ink); }
+.footer-button:is(:hover, :focus-visible) .footer-button-hand { opacity: 1; transform: none; }
+.footer-button:focus-visible { outline-offset: -6px; outline-color: var(--plum-ink); }
+
+/* ---------- 2. Links ---------- */
+.footer-links { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 48px 40px; padding: 11vh var(--edge) 9vh; }
+.footer-about { display: grid; align-content: start; justify-items: start; gap: 20px; }
+.footer-about > p { max-width: 30ch; }
+.footer-logo .logo-mark { width: 132px; }
+.footer-logo img { display: block; width: auto; height: 76px; }
+.footer-about address { display: grid; justify-items: start; gap: 6px; font-style: normal; }
+.footer-heading { display: inline-block; margin-bottom: 14px; color: var(--gold); font-size: 1.625rem; font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; }
+.footer-column li a { display: block; padding-block: 5px; line-height: 1.3; }
+:is(.footer-column li a, .footer-about address a, .footer-end a) { color: var(--text); transition: color 0.2s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+:is(.footer-column li a, .footer-about address a, .footer-end a):hover { color: var(--gold-light); }
+.footer-column li a:hover { transform: translateX(8px); }
+
+.footer-about address .footer-phone { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; color: var(--gold); font-size: 1.75rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+.footer-phone svg { width: 25px; fill: currentColor; }
+.social { display: flex; flex-wrap: wrap; gap: 10px; }
+.social a { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(233 189 124 / 12%); color: var(--gold); transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s, color 0.25s; }
+.social a:hover { background: var(--gold); color: var(--plum-ink); transform: translateY(-5px) rotate(-7deg); }
+.social svg { width: 23px; fill: currentColor; }
+
+/* ---------- 3. Newsletter ---------- */
+.newsletter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 40px; align-items: end; padding: 0 var(--edge); }
+.newsletter-title { max-width: 18ch; font-size: clamp(1.75rem, 3vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; }
+.newsletter-box { display: flex; border-bottom: 1px solid var(--gold); }
+.newsletter-box > input { flex: 1; min-width: 0; height: 60px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font: inherit; font-size: 1.375rem; }
+.newsletter-box > input::placeholder { color: var(--text-soft); opacity: 0.75; }
+.newsletter-box > input:focus { outline: none; }
+.newsletter-box:focus-within { box-shadow: 0 2px 0 var(--gold-light); }
+.newsletter-box .button { min-width: 110px; height: 52px; }
+.newsletter-trap { position: absolute; left: -9999px; }
+.newsletter-answer { grid-column: 2; min-height: 1.5em; color: var(--gold-light); }
+
+/* ---------- 4. The gold stamp ---------- */
+/* The letters D and I have a little empty space at their sides, so this box is wider. */
+.stamp { position: relative; padding: 5vh max(4px, calc(var(--edge) - 1.7vw)) 0; }
+.stamp-words { position: relative; display: grid; width: max-content; margin-inline: auto; }
+/* footer.js changes --size, so the name fills the width exactly. */
+.stamp-word { display: block; grid-area: 1 / 1; font-size: var(--size, calc((100vw - 2 * var(--edge)) / (var(--chars) * 0.66))); font-weight: 600; line-height: 0.98; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.stamp-pressed { color: #24050f; text-shadow: 0 2px 1px rgb(255 190 212 / 26%), 0 -1px 1px rgb(0 0 0 / 60%); }
+.stamp-gold { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stamp-white { color: #fffaf0; }
+/* A circle that grows from the middle. The name inside it does not grow. */
+.stamp-spread, .stamp-light { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: 50%; pointer-events: none; }
+.stamp-spread { inset: 0 auto 0 -6%; width: 112%; aspect-ratio: 1; margin-block: auto; }
+.stamp-still { display: block; }
+.stamp-light .stamp-still { position: absolute; top: 50%; left: 50%; width: max-content; }
+.stamp-light { inset: 0 auto 0 35%; width: 30%; aspect-ratio: 1; margin-block: auto; opacity: 0; -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent); mask-image: radial-gradient(closest-side, #000 25%, transparent); }
+.stamp-heart { position: absolute; top: 50%; left: 50%; width: min(64vw, 900px); overflow: visible; color: var(--gold); opacity: 0; transform-origin: 48.9% 55%; pointer-events: none; }
+
+/* ---------- 5. The last line ---------- */
+.footer-end { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 1vh var(--edge) 22px; }
+.footer-end a { padding-block: 10px; }
+.to-top { margin-left: auto; }
+.to-top span { display: inline-block; color: var(--gold); transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.to-top:hover span { transform: translateY(-6px); }
+
+/* ---------- Privacy and Terms ---------- */
+.legal-hero { min-height: 52vh; }
+.legal-text { max-width: 68ch; padding: 0 var(--edge) 100px; }
+.legal-text p { margin-bottom: 1.2em; }
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+    .footer-call { min-height: 84vh; padding-top: 10vh; }
+    .footer-title { font-size: clamp(3.25rem, 17.5vw, 9rem); }
+    .footer-buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
+    .footer-buttons li + li { border-top: 1px solid rgb(233 189 124 / 38%); border-left: 0; }
+    .footer-button { height: clamp(88px, 12vh, 150px); }
+    .footer-button-text { font-size: clamp(2.5rem, 8vw, 4.5rem); }
+    .footer-button-hand { width: 46vw; margin-top: -11vw; }
+    .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 24px; padding-block: 72px 64px; }
+    .footer-about { grid-column: 1 / -1; }
+    .newsletter { grid-template-columns: 1fr; gap: 18px; }
+    .newsletter-answer { grid-column: 1; }
+}

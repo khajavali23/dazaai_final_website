@@ -1,9 +1,15 @@
+import tempfile
+from io import StringIO
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.db.models import ProtectedError
 from django.test import TestCase
+from django.urls import reverse
 
 from apps.accounts.models import ClientProfile
+from apps.core.models import ProcessStep
 
 from .models import HiringRequest, Industry, StaffingService
 
@@ -71,3 +77,30 @@ class HiringRequestTests(TestCase):
         self.make_request().save()
         with self.assertRaises(ProtectedError):
             self.service.delete()
+
+
+class StaffingPageTests(TestCase):
+    """The public page, and the command that saves the pictures."""
+
+    def test_page_shows_the_database_and_the_pictures(self):
+        with tempfile.TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):
+            StaffingService.objects.create(name="Bulk Hiring", short_description="Many people")
+            StaffingService.objects.create(name="New One")
+            StaffingService.objects.create(name="RPO", is_active=False)
+            Industry.objects.create(name="Banking")
+            ProcessStep.objects.create(division="staffing", title="Source")
+            ProcessStep.objects.create(division="training", title="Enrol")
+            for _ in range(2):  # the second time, it changes nothing
+                call_command("add_staffing_pictures", stdout=StringIO())
+            services = {item.name: item for item in StaffingService.objects.all()}
+            self.assertEqual(services["Bulk Hiring"].image.name, "staffing/bulk-hiring.webp")
+            self.assertFalse(services["New One"].image)
+            page = self.client.get("/staffing/")
+            for text in ("Bulk Hiring", "Many people", services["Bulk Hiring"].image.url,
+                         'id="new-one"', "Banking", "Source", reverse("accounts:client_signup")):
+                self.assertContains(page, text)
+            self.assertNotContains(page, 'id="rpo"')
+            self.assertNotContains(page, "Enrol")
+
+    def test_page_opens_without_content(self):
+        self.assertEqual(self.client.get("/staffing/").status_code, 200)

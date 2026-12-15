@@ -1,0 +1,18 @@
+{% load humanize %}
+{# One floor of the tower. Give: item (a training or a course), group (small text above the name), kind #}
+<section class="level level-{{ kind }}" id="{{ item.slug }}" data-stop="{{ kind }}">
+    {% if item.image %}
+        <div class="room" data-room>
+            <img src="{{ item.image.url }}" alt="" decoding="async">
+            <img class="room-light" data-light src="{{ item.image.url }}" alt="" decoding="async">
+        </div>
+    {% endif %}
+    <div class="level-text" data-text>
+        <p class="level-group">{{ group }}</p>
+        <h2>{{ item.name }}</h2>
+        {% if item.short_description %}<p>{{ item.short_description }}</p>{% endif %}
+        {# Only courses have a fee. It is 0 until admin adds the real one. Then we show nothing. #}
+        {% if item.fee %}<p class="level-facts"><span>{{ item.duration }}</span><span>{{ item.get_mode_display }}</span><span>₹{{ item.fee|floatformat:"0"|intcomma }}</span></p>{% endif %}
+        <a class="button level-button" href="{{ join_url }}">{{ site.start_text }}</a>
+    </div>
+</section>

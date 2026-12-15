@@ -1,0 +1,59 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{# The Story Book: a 3D pop-up book. Each section with data-stop="chapter" is two open pages. See about.js. #}
+
+{% block css %}<link rel="stylesheet" href="{% static 'frontend/css/about.css' %}">{% endblock %}
+{% block js %}<script defer src="{% static 'frontend/js/journey.js' %}"></script>
+<script defer src="{% static 'frontend/js/paper-art.js' %}"></script>
+<script defer src="{% static 'frontend/js/paper.js' %}"></script>
+<script defer src="{% static 'frontend/js/about.js' %}"></script>{% endblock %}
+{% block title %}{{ menu_item.label }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+<div class="story" id="story" data-site="{{ site.site_name }}">
+    <div class="story-stage" id="story-stage">
+        <canvas class="book" id="book" aria-hidden="true"></canvas>
+
+        <section class="page page-title" data-stop="title">
+            <div class="page-text" data-text><h1>{% if hero %}{{ hero.title }}{% else %}{{ menu_item.label }}{% endif %}</h1></div>
+        </section>
+
+        {% if features or main_hero.subtitle %}
+        <section class="page page-why" data-stop="chapter" data-art="welcome">
+            <div class="page-text" data-text>
+                {% if main_hero.subtitle %}<h2>{{ main_hero.subtitle }}</h2>{% endif %}
+                {% if features %}<ul class="reasons">{% for item in features %}<li data-row><h3>{{ item.title }}</h3>{% if item.description %}<p>{{ item.description }}</p>{% endif %}</li>{% endfor %}</ul>{% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% for step in steps %}
+        <section class="page page-step" data-stop="chapter" data-art="{% cycle 'learn' 'prize' 'city' 'tree' %}">
+            <div class="page-text" data-text><h2>{{ step.title }}</h2>{% if step.description %}<p>{{ step.description }}</p>{% endif %}</div>
+        </section>
+        {% endfor %}
+
+        {% if stats %}
+        <section class="page page-stats" data-stop="chapter" data-art="numbers">
+            <div class="page-text" data-text><ul class="numbers">{% for stat in stats %}<li data-row data-value="{{ stat.value }}"><strong>{{ stat.value }}</strong> {{ stat.label }}</li>{% endfor %}</ul></div>
+        </section>
+        {% endif %}
+
+        {% if departments %}
+        <section class="page page-team" data-stop="chapter" data-art="houses">
+            <div class="page-text" data-text>
+                <ul class="team">{% for item in departments %}<li data-row><a href="{{ item.url }}" data-house="{{ item.label }}">{{ item.label }}</a>{% if item.tagline %}<p>{{ item.tagline }}</p>{% endif %}</li>{% endfor %}</ul>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="page page-end" data-stop="end">
+            <div class="page-text" data-text>
+                <h2>{{ hero.subtitle|default:site.footer_title }}</h2>
+                <span class="magnetic" data-magnetic><a class="button button-gold end-button" href="{% if user.is_authenticated %}{% url 'accounts:home' %}{% else %}{% url 'accounts:signup' %}{% endif %}">{{ site.start_text }}</a></span>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

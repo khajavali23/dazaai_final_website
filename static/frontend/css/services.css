@@ -1,0 +1,60 @@
+/* Services page: the Living Screen. */
+
+.living-stage { position: relative; background: #1a0411; }
+
+/* ---------- Text ---------- */
+.scene :is(h1, h2) { font-weight: 500; letter-spacing: -0.05em; line-height: 0.92; text-wrap: balance; }
+.scene-text { display: grid; justify-items: start; gap: 2.8vh; }
+.scene-text p { max-width: 24ch; font-size: clamp(1.25rem, min(1.9vw, 3.4vh), 1.875rem); line-height: 1.25; text-wrap: balance; }
+.scene-title h1 { max-width: 15ch; font-size: clamp(3.25rem, min(8vw, 15.5vh), 10.5rem); }
+.scene-service h2 { font-size: clamp(3rem, min(6.6vw, 13.5vh), 8.5rem); }
+.scene-text .scene-price { color: var(--gold-light); }
+.scene-button { min-height: 56px; padding-inline: 28px; background: var(--foil); color: var(--plum-ink); font-size: 1.25rem; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.scene-button:hover { transform: translateY(-4px); }
+.scene-steps ol { padding: 0; margin: 0; list-style: none; gap: 3.4vh; }
+.scene-steps h2 { font-size: clamp(2.5rem, min(5.4vw, 10vh), 6.5rem); }
+.scene-steps p { max-width: none; margin-top: 0.4em; color: var(--text-soft); }
+.scene-end .scene-text { justify-items: center; gap: 5vh; text-align: center; }
+.scene-end h2 { max-width: 12ch; font-size: clamp(3rem, min(7vw, 14vh), 9rem); }
+.end-button { min-height: 72px; padding-inline: 44px; font-size: 1.625rem; }
+
+/* ---------- Without animation: normal sections with a finished picture ---------- */
+html:not(.can-live) :is(.mood, .tiles) { display: none; }
+html:not(.can-live) .living-stage { background: none; }
+html:not(.can-live) .scene { display: grid; gap: 40px; align-items: center; min-height: 64vh; padding: 9vh var(--edge); }
+html:not(.can-live) .scene-title { padding-top: calc(var(--header-height) + 9vh); }
+html:not(.can-live) .scene:has(.still) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.still { justify-self: center; display: block; max-width: 100%; max-height: 80vh; }
+
+/* ---------- With animation ---------- */
+/* The tiles go behind the header, so the header always has its glass. */
+.can-live .site-header::before { opacity: 1; }
+.can-live .living-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: clip; }
+.mood, .tiles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mood { opacity: 0; }
+.mood-title { background: radial-gradient(90% 80% at 50% 78%, #8a3358, #4b1431 48%, #210615); }
+.mood-website { background: radial-gradient(70% 90% at 72% 45%, #7c2d50, #481330 55%, #260718); }
+.mood-shop { background: radial-gradient(75% 95% at 72% 48%, #a8603f, #6b2a33 50%, #36101f); }
+.mood-phone { background: radial-gradient(60% 85% at 70% 50%, #93405d, #42122e 55%, #1c0512); }
+.mood-film { background: radial-gradient(80% 70% at 50% 40%, #2c0c1e, #0b0207 75%); }
+.mood-end { background: radial-gradient(60% 70% at 50% 50%, #57183a, #2a081b 55%, #12020b); }
+.can-live .scene { position: absolute; inset: 0; pointer-events: none; }
+.can-live .scene-text { position: absolute; top: calc(var(--header-height) * 0.6); bottom: 0; left: var(--edge); width: 38vw; align-content: center; opacity: 0; }
+.can-live .scene.is-here :is(a, .magnetic) { pointer-events: auto; }
+.can-live .scene-title .scene-text { top: calc(var(--header-height) + 5vh); right: var(--edge); bottom: auto; width: auto; justify-items: center; text-align: center; opacity: 1; }
+.can-live .scene-film .scene-text { top: auto; bottom: 6vh; width: 60vw; gap: 1.8vh; }
+.can-live .scene-end .scene-text { top: 0; right: var(--edge); width: auto; }
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+    .can-live .scene-service .scene-text, .can-live .scene-steps .scene-text { top: auto; right: var(--edge); bottom: 5svh; width: auto; }
+    .scene-text { gap: 1.8vh; }
+    .scene-title h1 { font-size: min(14.5vw, 10vh); }
+    .scene-service h2 { font-size: min(13.5vw, 8.5vh); }
+    .scene-steps ol { gap: 1.8vh; }
+    .scene-steps h2 { font-size: min(9vw, 5vh); }
+    .scene-steps p { font-size: 1.125rem; }
+    .scene-end h2 { font-size: min(13vw, 9vh); }
+    html:not(.can-live) .scene:has(.still) { grid-template-columns: minmax(0, 1fr); }
+    .still { max-height: 60vh; }
+}

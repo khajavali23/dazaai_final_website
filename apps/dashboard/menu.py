@@ -58,6 +58,7 @@ MENU = [
         "website",
         [
             ("Enquiries", "enquiry"),
+            ("Newsletter emails", "subscriber"),
             ("Top menu", "menu_item"),
             ("Top banners", "hero"),
             ("Numbers", "stat"),

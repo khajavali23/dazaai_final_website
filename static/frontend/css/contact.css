@@ -1,0 +1,107 @@
+/* Contact page: a Letter to Hyderabad. */
+
+.travel { position: relative; }
+.start h1 { font-size: clamp(4.5rem, min(14vw, 29vh), 18rem); font-weight: 500; letter-spacing: -0.06em; line-height: 0.86; text-wrap: balance; max-width: 6ch; }
+.start-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 34px; font-size: 1.375rem; }
+.start-button { min-height: 72px; padding-inline: 40px; font-size: 1.5rem; }
+.where h2 { max-width: 11ch; font-size: clamp(2.75rem, min(6.4vw, 12.5vh), 8rem); font-weight: 500; letter-spacing: -0.05em; line-height: 0.96; text-wrap: balance; }
+.where-text { display: grid; justify-items: start; gap: 4.4vh; }
+.can-fly-home .where-text::before { position: absolute; inset: 0 -22vw 0 0; z-index: -1; background: linear-gradient(90deg, rgb(42 8 24 / 88%) 40%, transparent); content: ""; }
+.where-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; font-size: 1.25rem; }
+.where-button { min-height: 60px; padding-inline: 32px; background: var(--text); color: var(--plum-ink); font-size: 1.25rem; }
+.where-button:hover { background: var(--gold-light); }
+
+/* ---------- The letter ---------- */
+.letter-space { position: relative; width: min(100%, 860px); margin-inline: auto; perspective: 1600px; }
+.letter { position: relative; display: grid; gap: 22px; padding: clamp(28px, 5vw, 68px) clamp(22px, 5.4vw, 76px) clamp(30px, 4.6vw, 60px); background: #fff4df; color: var(--plum-ink); }
+.letter-hello { margin-bottom: 6px; padding-right: 120px; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+.stamp-mark { position: absolute; top: clamp(22px, 3.4vw, 44px); right: clamp(20px, 3.4vw, 48px); display: grid; place-items: center; width: 88px; height: 104px; border: 7px dotted #fff4df; background: var(--plum) border-box; color: var(--gold); rotate: 4deg; }
+.stamp-mark svg { width: 52px; }
+.line-row { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 26px; align-items: baseline; min-width: 0; padding: 0; margin: 0; border: 0; }
+.line-row > label, .line-row > legend { float: left; padding: 0; font-size: 1.3125rem; line-height: 1.25; }
+.line-row small { display: block; color: #7a4a58; font-size: 1rem; }
+.letter :is(input[type="text"], input[type="email"], input[type="tel"], textarea) { display: block; width: 100%; min-height: 48px; padding: 6px 2px; border: 0; border-bottom: 2px solid #c99a7c; border-radius: 0; background: none; color: var(--plum-ink); font: 500 1.375rem/1.4 Jost, Futura, sans-serif; transition: border-color 0.25s; }
+.letter .line-message textarea { min-height: 132px; padding: 0 2px; resize: vertical; line-height: 44px; background: repeating-linear-gradient(transparent 0 42px, #dcb79c 42px 44px) local; border-bottom: 0; }
+.letter :is(input, textarea)::placeholder { color: #93666f; opacity: 1; font-weight: 400; }
+.letter :is(input, textarea):focus { outline: none; border-color: var(--plum); }
+.letter :is(input, textarea):focus-visible { box-shadow: 0 2px 0 var(--plum); }
+.letter [aria-invalid="true"] { border-color: #b3261e; }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic { position: relative; cursor: pointer; }
+.topic input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.topic span { display: grid; place-items: center; min-height: 46px; padding: 0 18px; border-radius: 23px; background: #f6dcb9; font-size: 1.125rem; transition: background-color 0.25s, color 0.25s; }
+.topic:hover span { background: #efc998; }
+.topic input:checked + span { background: var(--plum); color: #fff4df; }
+.topic input:focus-visible + span { outline: 2px solid var(--plum); outline-offset: 3px; }
+.letter-error { min-height: 0; color: #a3211a; font-size: 1.0625rem; line-height: 1.3; }
+.letter-error:not(:empty) { margin-top: 6px; }
+.topics .letter-error { width: 100%; }
+.letter-trap { position: absolute; left: -9999px; }
+.send-button { justify-self: start; min-height: 68px; margin-top: 10px; padding-inline: 42px; background: var(--plum); color: #fff4df; font-size: 1.5rem; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s; }
+.send-button:hover { background: var(--plum-ink); transform: translateY(-3px); }
+.send-button:disabled { opacity: 0.6; }
+.letter-answer:empty { display: none; }
+.thanks:not([hidden]) { display: grid; justify-items: center; gap: 36px; text-align: center; }
+.thanks:focus { outline: none; }
+.thanks p { max-width: 15ch; font-size: clamp(2.25rem, min(5.2vw, 9.4vh), 6rem); font-weight: 500; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance; }
+.thanks .button { min-height: 60px; font-size: 1.25rem; }
+.folds { display: none; }
+
+/* ---------- The street map ---------- */
+.street { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; padding: 0; border: 0; overflow: hidden; background: #efe3cf; }
+.street iframe { display: block; width: 100%; height: 100%; border: 0; }
+.street-close { position: absolute; right: 20px; bottom: 32px; z-index: 1; min-height: 60px; padding-inline: 30px; background: var(--plum-ink); color: var(--text); font-size: 1.25rem; }
+
+/* ---------- Without animation ---------- */
+html:not(.can-fly-home) .sky-stage { display: none; }
+html:not(.can-fly-home) .start { display: grid; align-content: end; gap: 5vh; min-height: 78vh; padding: calc(var(--header-height) + 40px) var(--edge) 8vh; }
+html:not(.can-fly-home) .where { padding: 8vh var(--edge); }
+html:not(.can-fly-home) .write { padding: 8vh var(--edge) 12vh; }
+
+/* ---------- With animation: the sky stays, the sections move over it ---------- */
+.can-fly-home .site-header::before { opacity: 1; }
+.can-fly-home .travel { background: #2a0818; }
+.can-fly-home .sky-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.earth { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.can-fly-home :is(.start, .where, .write) { position: relative; pointer-events: none; }
+.can-fly-home :is(.start, .where, .write) :is(a, button, form, .thanks) { pointer-events: auto; }
+.can-fly-home .start { display: grid; align-content: end; gap: 5vh; height: 100svh; margin-top: -100svh; padding: 0 var(--edge) 9vh; }
+.can-fly-home .where { height: 360vh; padding-top: 170vh; }
+.can-fly-home .where-text { position: sticky; top: 0; align-content: center; width: min(44vw, 100%); height: 100vh; height: 100svh; padding-left: var(--edge); }
+.can-fly-home .write { display: grid; align-items: center; min-height: 130vh; padding: 14vh var(--edge) 16vh; }
+.can-fly-home .letter { box-shadow: 0 40px 90px rgb(20 2 11 / 55%); transform-origin: 50% 100%; }
+.can-fly-home .start + .write { padding-top: 190vh; }
+
+/* Names of places in the city */
+.place { position: absolute; top: 0; left: 0; color: var(--gold-light); font-size: 1.125rem; font-weight: 500; line-height: 1; white-space: nowrap; opacity: 0; text-shadow: 0 1px 10px #2a0818, 0 0 4px #2a0818; }
+
+/* After sending: the words stand above the pin */
+.is-sent .letter { display: none; }
+.can-fly-home .is-sent .letter { display: grid; visibility: hidden; }
+.can-fly-home .thanks:not([hidden]) { position: absolute; top: calc(50% - 35vh); right: 0; left: 0; }
+
+/* The paper folds before it flies */
+.is-folding .letter { visibility: hidden; }
+.is-folding .folds { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.folds i { position: absolute; right: 0; left: 0; height: 33.4%; background: linear-gradient(#fff4df, #f7e3c4); backface-visibility: visible; }
+.folds i:nth-child(1) { top: 0; transform-origin: 50% 100%; }
+.folds i:nth-child(2) { top: 33.3%; }
+.folds i:nth-child(3) { bottom: 0; transform-origin: 50% 0; }
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+    .start h1 { font-size: min(27vw, 19vh); }
+    .can-fly-home .start { align-content: space-between; padding-top: calc(var(--header-height) + 3vh); padding-bottom: 5vh; }
+    .can-fly-home .where-text { align-content: end; width: 100%; padding: 0 var(--edge) 7vh; gap: 2.6vh; }
+    .can-fly-home .where-text::before { inset: 38% 0 0; background: linear-gradient(transparent, rgb(42 8 24 / 94%) 46%); }
+    .where h2 { font-size: min(11.5vw, 7vh); }
+    .can-fly-home .write { padding-inline: 14px; }
+    .place { font-size: 1rem; }
+}
+@media (max-width: 640px) {
+    .line-row { grid-template-columns: minmax(0, 1fr); }
+    .stamp-mark { width: 62px; height: 74px; }
+    .stamp-mark svg { width: 34px; }
+    .letter-hello { padding-right: 76px; }
+    .send-button { justify-self: stretch; }
+}

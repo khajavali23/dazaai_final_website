@@ -1,0 +1,124 @@
+/* Staffing page: one long flight through the services. */
+
+/* ---------- The sky: four colours, one shows at a time ---------- */
+.flight-stage { --ink: var(--text); --accent: var(--gold); position: relative; color: var(--ink); background: var(--plum-deep); transition: color 0.5s; }
+.flight-stage[data-theme="rose"], .flight-stage[data-theme="gold"] { --ink: var(--plum-ink); --accent: var(--plum); }
+.sky { position: absolute; inset: 0; opacity: 0; }
+.sky-plum { background: radial-gradient(ellipse 75% 70% at 50% 50%, #8c3a63, #5d1f3e 55%, #3b0f26); opacity: 1; }
+.sky-rose { background: radial-gradient(ellipse 75% 70% at 50% 50%, #fff1ea, #f2d0cb 55%, #dca6a6); }
+.sky-gold { background: radial-gradient(ellipse 75% 70% at 50% 50%, #fff0cd, #edc384 55%, #cf9850); }
+.sky-night { background: radial-gradient(ellipse 75% 70% at 50% 50%, #5c1a3b, #2c0719 60%, #140109); }
+@media (prefers-color-scheme: dark) {
+    .sky-plum { background: radial-gradient(ellipse 75% 70% at 50% 50%, #641f43, #360d22 60%, #1a040f); }
+    .sky-rose { background: radial-gradient(ellipse 75% 70% at 50% 50%, #e9c6c1, #c99a9b 60%, #a37274); }
+    .sky-gold { background: radial-gradient(ellipse 75% 70% at 50% 50%, #f0d09a, #cf9c56 60%, #a3722f); }
+}
+
+/* ---------- Text ---------- */
+.stop h1, .stop h2 { font-weight: 500; letter-spacing: -0.055em; line-height: 0.92; text-wrap: balance; }
+.title-text { display: grid; justify-items: center; gap: 3vh; text-align: center; }
+.title-text h1 { max-width: 13ch; font-size: clamp(3.25rem, min(10vw, 19vh), 12rem); }
+.title-text p { font-size: clamp(1.25rem, 2vw, 1.75rem); }
+.service-text { display: grid; justify-items: start; gap: 3vh; }
+.service-text h2 { font-size: clamp(3rem, min(7.2vw, 14.5vh), 9rem); }
+.service-text p { max-width: 24ch; font-size: clamp(1.375rem, min(2.1vw, 3.8vh), 2.125rem); line-height: 1.2; letter-spacing: -0.015em; }
+.service-button { min-height: 56px; padding-inline: 28px; background: var(--gold); color: var(--plum-ink); font-size: 1.25rem; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.service-button:hover { transform: translateY(-4px); }
+:is([data-theme="rose"], [data-theme="gold"]).stop-service .service-button { background: var(--plum); color: var(--text); }
+.service-picture { display: block; object-fit: contain; }
+.flight :focus-visible { outline-color: var(--ink); }
+
+.stop-all ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1vh 2vw; }
+.stop-all a { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; text-decoration: none; }
+.stop-all img { width: min(100%, 27vh); aspect-ratio: 1; object-fit: contain; transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.stop-all span { font-size: clamp(1rem, 1.35vw, 1.375rem); line-height: 1.15; }
+.stop-all a:is(:hover, :focus-visible) img { transform: translateY(-10px) scale(1.12) rotate(-4deg); }
+.stop-all a:is(:hover, :focus-visible) span { color: var(--gold-light); }
+
+.step-text { display: grid; justify-items: center; gap: 2vh; text-align: center; }
+.step-text h2 { font-size: clamp(4rem, min(15vw, 30vh), 17rem); letter-spacing: -0.065em; }
+.step-text p { max-width: 30ch; font-size: clamp(1.25rem, 2vw, 1.875rem); line-height: 1.25; }
+.step-text .step-number { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--plum); color: var(--text); font-size: 1.375rem; }
+.gate { display: none; }
+
+.stop-words ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.4em; font-size: clamp(3rem, 10vw, 11rem); font-weight: 500; line-height: 1; letter-spacing: -0.055em; }
+.end-text { display: grid; justify-items: center; gap: 3vh; text-align: center; }
+.end-text h2 { max-width: 12ch; font-size: clamp(3.25rem, min(10vw, 19vh), 12rem); }
+.end-button { min-height: 72px; padding-inline: 44px; font-size: 1.625rem; }
+.rail { display: none; }
+
+/* ---------- Without animation: normal sections, one below the other ---------- */
+html:not(.can-fly) .flight-stage { background: none; }
+html:not(.can-fly) .sky, html:not(.can-fly) .cloud { display: none; }
+html:not(.can-fly) .stop { --ink: var(--text); display: grid; align-content: center; min-height: 70vh; padding: 9vh var(--edge); }
+html:not(.can-fly) .stop-service { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; }
+html:not(.can-fly) .stop:is([data-theme="rose"], [data-theme="gold"]) { --ink: var(--plum-ink); color: var(--ink); background: var(--gold); }
+html:not(.can-fly) .stop[data-theme="rose"] { background: #f2d0cb; }
+html:not(.can-fly) .service-picture { width: 100%; max-height: 70vh; }
+html:not(.can-fly) .is-left .service-picture { order: 2; }
+
+/* ---------- With animation: a deep space, and the camera flies through it ---------- */
+.can-fly .flight-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: clip; perspective: 1000px; }
+/* No clicks on this box: it is in front of the stops that are still arriving. */
+.can-fly .world { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+/* Each stop is as big as the screen. staffing.js moves it from far away to the front. */
+.can-fly .stop { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.can-fly .stop.is-here :is(a, .magnetic) { pointer-events: auto; }
+.can-fly .stop > * { position: absolute; }
+.can-fly :is(.title-text, .step-text, .end-text) { inset: var(--header-height) var(--edge) 4vh; align-content: center; }
+.can-fly .service-picture { top: 50%; width: min(48vw, 84vh); height: min(48vw, 84vh); margin-top: calc(min(48vw, 84vh) / -2 + 1.5vh); }
+.can-fly .service-text { top: calc(var(--header-height) * 0.6); bottom: 0; width: 45vw; align-content: center; }
+.can-fly .is-right .service-picture { right: 2vw; }
+.can-fly .is-right .service-text { left: var(--edge); }
+.can-fly .is-left .service-picture { left: 2vw; }
+.can-fly .is-left .service-text { right: calc(var(--edge) - 1vw); }
+.can-fly .stop-all ul { inset: calc(var(--header-height) + 1vh) var(--edge) 4vh; align-content: center; transform-style: preserve-3d; }
+.can-fly .cloud { inset: 0; transform-style: preserve-3d; }
+.cloud img { position: absolute; width: 24vw; }
+.cloud-1 { top: 22%; left: -13%; transform: translateZ(-120px) rotate(-14deg); }
+.cloud-2 { top: 6%; right: -14%; transform: translateZ(-200px) rotate(12deg); }
+.cloud-3 { bottom: -6%; left: -2%; transform: translateZ(60px) rotate(8deg); }
+.cloud-4 { right: -3%; bottom: -6%; transform: translateZ(40px) rotate(-10deg); }
+.cloud-5 { top: -27%; left: 4%; transform: translateZ(-900px) rotate(16deg); }
+.cloud-6 { bottom: -62%; left: 48%; transform: translateZ(-900px) rotate(-18deg); }
+.cloud-7 { bottom: -78%; left: 14%; transform: translateZ(-1200px) rotate(20deg); }
+.cloud-8 { top: -36%; right: 8%; transform: translateZ(-1000px) rotate(-8deg); }
+
+.can-fly .gate { display: block; inset: 7vh 6vw; border: 2px solid var(--plum); opacity: 0.5; }
+.can-fly .gate-2 { transform: translateZ(-420px); }
+.can-fly .gate-3 { transform: translateZ(-840px); }
+.can-fly .stop-words ul { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.can-fly .stop-words li { position: absolute; top: 50%; left: 50%; width: max-content; font-size: clamp(3.5rem, 11vw, 12rem); }
+
+/* Thin gold lines that pass by, so you feel the speed. */
+.streak { position: absolute; top: 50%; left: 50%; width: 240px; height: 2px; background: linear-gradient(90deg, transparent, var(--accent)); opacity: 0.55; }
+.dot { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
+
+/* The small lines at the bottom: one for each service. Click to fly there. */
+.can-fly .rail { position: absolute; bottom: 14px; left: 50%; z-index: 2; display: flex; opacity: 0; translate: -50% 0; transition: opacity 0.4s; }
+.can-fly .rail.is-on { opacity: 1; }
+.can-fly .rail:not(.is-on):not(:focus-within) { pointer-events: none; }
+.rail a { display: grid; align-items: center; width: clamp(24px, 3vw, 44px); height: 32px; padding-inline: 3px; }
+.rail span { height: 3px; background: var(--ink); opacity: 0.35; transition: opacity 0.3s, transform 0.3s; }
+.rail a:is(:hover, .is-now) span { opacity: 1; transform: scaleY(2); }
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+    html:not(.can-fly) .stop-service { grid-template-columns: 1fr; }
+    html:not(.can-fly) .is-left .service-picture { order: 0; }
+    .title-text h1, .end-text h2 { font-size: clamp(3rem, 14vw, 8rem); }
+    .service-text { gap: 2vh; }
+    .service-text h2 { font-size: min(13.5vw, 9vh); }
+    .can-fly .stop-service .service-picture { top: calc(var(--header-height) - 1vh); right: auto; left: 50%; width: min(96vw, 48svh); height: min(96vw, 48svh); margin: 0 0 0 calc(min(96vw, 48svh) / -2); }
+    .can-fly .stop-service .service-text { top: auto; right: var(--edge); bottom: 64px; left: var(--edge); width: auto; }
+    .stop-all ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1vh 3vw; }
+    .stop-all img { width: min(100%, 14vh); }
+    .stop-all span { font-size: min(0.9375rem, 2vh); }
+    .step-text h2 { font-size: 19vw; }
+    .can-fly .stop-words li { font-size: 17vw; }
+    .cloud img { width: 46vw; }
+    .cloud-5, .cloud-8 { display: none; }
+    .can-fly .gate { inset: 10vh 5vw; }
+    .rail a { width: 7vw; }
+}
+@media (min-width: 601px) and (max-aspect-ratio: 1) { .stop-all span { font-size: 1.375rem; } }

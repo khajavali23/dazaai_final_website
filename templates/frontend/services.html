@@ -1,0 +1,60 @@
+{% extends "frontend/base.html" %}
+{% load static humanize %}
+
+{# The Living Screen: thousands of small tiles build a website, a shop, an app and a film. See services.js. #}
+
+{% block css %}<link rel="stylesheet" href="{% static 'frontend/css/services.css' %}">{% endblock %}
+{% block js %}<script defer src="{% static 'frontend/js/journey.js' %}"></script>
+<script defer src="{% static 'frontend/js/screens.js' %}"></script>
+<script defer src="{% static 'frontend/js/tiles.js' %}"></script>
+<script defer src="{% static 'frontend/js/services.js' %}"></script>{% endblock %}
+{% block title %}{{ menu_item.label }} | {{ site.site_name }}{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}{% url 'accounts:home' as quote_url %}{% else %}{% url 'accounts:client_signup' as quote_url %}{% endif %}
+<div class="living" id="living" data-site="{{ site.site_name }}">
+    <div class="living-stage" id="living-stage">
+        <div class="mood mood-title" data-mood="title" aria-hidden="true"></div>
+        <div class="mood mood-website" data-mood="website" aria-hidden="true"></div>
+        <div class="mood mood-shop" data-mood="shop" aria-hidden="true"></div>
+        <div class="mood mood-phone" data-mood="phone" aria-hidden="true"></div>
+        <div class="mood mood-film" data-mood="film" aria-hidden="true"></div>
+        <div class="mood mood-end" data-mood="end" aria-hidden="true"></div>
+        <canvas class="tiles" id="tiles" aria-hidden="true"></canvas>
+
+        <section class="scene scene-title" data-stop="title">
+            <div class="scene-text" data-text>
+                <h1>{% if hero %}{{ hero.title }}{% else %}{{ menu_item.label }}{% endif %}</h1>
+            </div>
+        </section>
+
+        {% for service in services %}
+            <section class="scene scene-service scene-{{ service.screen }}" id="{{ service.slug }}" data-stop="service" data-screen="{{ service.screen }}" data-line="{{ service.short_description|default:service.name }}"{% if service.image %} data-photo="{{ service.image.url }}"{% endif %}>
+                <div class="scene-text" data-text>
+                    <h2>{{ service.name }}</h2>
+                    {% if service.short_description %}<p>{{ service.short_description }}</p>{% endif %}
+                    {% if service.starting_price %}<p class="scene-price">₹{{ service.starting_price|floatformat:"0"|intcomma }}{% if service.price_note %} {{ service.price_note }}{% endif %}</p>{% endif %}
+                    {% if menu_item.button_text %}<a class="button scene-button" href="{{ quote_url }}">{{ menu_item.button_text }}</a>{% endif %}
+                </div>
+            </section>
+        {% endfor %}
+
+        {% if steps %}
+            <section class="scene scene-steps" data-stop="steps">
+                <ol class="scene-text" data-text>
+                    {% for step in steps %}
+                        <li data-row><h2>{{ step.title }}</h2>{% if step.description %}<p>{{ step.description }}</p>{% endif %}</li>
+                    {% endfor %}
+                </ol>
+            </section>
+        {% endif %}
+
+        <section class="scene scene-end" data-stop="end">
+            <div class="scene-text" data-text>
+                <h2>{{ hero.subtitle|default:menu_item.tagline }}</h2>
+                {% if menu_item.button_text %}<span class="magnetic" data-magnetic><a class="button button-gold end-button" href="{{ quote_url }}">{{ menu_item.button_text }}</a></span>{% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -21,10 +21,12 @@ def batch_time(batch):
 
 
 def open_batches():
-    """Batches that a student can join now."""
-    return Batch.objects.filter(
-        status=Batch.Status.UPCOMING, course__is_active=True
-    ).select_related("course")
+    """Batches that a student can join now. Admin must give a fee first."""
+    return (
+        Batch.objects.filter(status=Batch.Status.UPCOMING, course__is_active=True)
+        .exclude(fee__isnull=True, course__fee=0)
+        .select_related("course")
+    )
 
 
 # ---------- Student: join a batch ----------
